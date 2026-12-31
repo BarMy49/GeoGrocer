@@ -3,13 +3,14 @@ package io.github.barmy49.geogrocer.core
 /** "2x milk", "flour 500 g" or "1,5 kg ziemniaków" taken apart. */
 data class ItemText(val name: String, val quantity: String?) {
     companion object {
-        private const val NUMBER = """(?:\d+(?:[.,/]\d+)?|[½¼¾])"""
+        internal const val NUMBER = """(?:\d+(?:[.,/]\d+)?|[½¼¾])"""
         private const val UNIT =
-            """(?:kg|kilos?|dag|dkg|g|grams?|ml|cl|dl|l|litres?|liters?|litr(?:y|ów)?|lbs?|oz|pcs?|pieces?""" +
+            """(?:kg|kilos?|kilogram(?:s|y|ów|a)?|dag|dkg|dek[oa]|g|gram(?:s|y|ów)?|ml|cl|dl|l|litres?|liters?|litr(?:y|ów|a)?|lbs?|oz|pcs?|pieces?""" +
                 """|szt\.?|sztuk[ai]?|packs?|packets?|bottles?|cans?|tins?|jars?|box(?:es)?|bags?|cartons?|loaf|loaves|bunch(?:es)?""" +
                 """|opak\.?|opakowa(?:nie|nia|ń)|paczk[aię]|paczek|butelk[aię]|butelek|puszk[aię]|puszek|słoik(?:i|ów)?""" +
-                """|karton(?:y|ów)?|work(?:i|ów)|worek|pęcz(?:ek|ki|ków))"""
-        private const val AMOUNT = """$NUMBER(?:\s*[x×]\s*$NUMBER)?\s*$UNIT"""
+                """|karton(?:y|ów)?|work(?:i|ów)|worek|pęcz(?:ek|ki|ków)""" +
+                """|bochen(?:ek|ki|ków)|główk[aię]|główek|tablicz(?:k[aię]|ek)|zgrzew(?:k[aię]|ek))"""
+        internal const val AMOUNT = """$NUMBER(?:\s*[x×]\s*$NUMBER)?\s*$UNIT"""
 
         private val leading = Regex("""^($AMOUNT(?=\s)|$NUMBER\s*[x×](?=\s*\p{L})|$NUMBER(?=\s))\s*(?:of\s+)?(?=.*\p{L})""", RegexOption.IGNORE_CASE)
         private val trailing = Regex("""(?<=\S)[\s,]+($AMOUNT|[x×]\s*$NUMBER|$NUMBER\s*[x×]?)$""", RegexOption.IGNORE_CASE)

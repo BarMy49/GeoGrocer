@@ -1,0 +1,137 @@
+<resources>
+    <string name="language_tag">pl-PL</string>
+    <string name="other_language">English</string>
+    <string name="other_language_tag">en</string>
+
+    <string name="no_store">Brak sklepu</string>
+    <string name="change_store">Zmień sklep</string>
+    <string name="more">Więcej</string>
+    <string name="back">Wstecz</string>
+    <string name="add">Dodaj do listy</string>
+    <string name="add_hint">Dodaj mleko, 6 jajek…</string>
+    <string name="voice">Dodaj głosem</string>
+    <string name="voice_prompt">Powiedz, czego potrzebujesz, np. „mleko, chleb i sześć jajek”</string>
+    <string name="voice_added">Dodano: %1$s</string>
+    <string name="voice_nothing">Nie usłyszano żadnych produktów</string>
+    <string name="voice_unavailable">Ten telefon nie ma rozpoznawania mowy. Dodaje je aplikacja Google.</string>
+    <string name="add_preview">Dział: %1$s</string>
+    <string name="add_preview_unknown">Dział wybierzesz po dodaniu</string>
+    <string name="undo">Cofnij</string>
+    <string name="ok">OK</string>
+
+    <plurals name="items">
+        <item quantity="one">%d produkt</item>
+        <item quantity="few">%d produkty</item>
+        <item quantity="many">%d produktów</item>
+        <item quantity="other">%d produktu</item>
+    </plurals>
+    <plurals name="stops">
+        <item quantity="one">%d przystanek</item>
+        <item quantity="few">%d przystanki</item>
+        <item quantity="many">%d przystanków</item>
+        <item quantity="other">%d przystanku</item>
+    </plurals>
+    <plurals name="sections">
+        <item quantity="one">%d dział</item>
+        <item quantity="few">%d działy</item>
+        <item quantity="many">%d działów</item>
+        <item quantity="other">%d działu</item>
+    </plurals>
+    <string name="metres">%d m do przejścia</string>
+    <string name="separator">", "</string>
+    <string name="shorter">O %d m krócej niż w kolejności, w jakiej powstała lista</string>
+    <string name="list_empty">Wszystko już masz</string>
+
+    <string-array name="sample_list">
+        <item>Lody</item>
+        <item>2x mleko</item>
+        <item>Jabłka</item>
+        <item>Makaron spaghetti</item>
+        <item>Pomidory krojone 2 puszki</item>
+        <item>Płyn do naczyń</item>
+        <item>Pierś z kurczaka 500 g</item>
+        <item>Chleb</item>
+        <item>Kawa</item>
+        <item>Czerwona papryka</item>
+        <item>10 jajek</item>
+        <item>Jogurt grecki</item>
+        <item>Cebula 1 kg</item>
+    </string-array>
+    <string name="sample_note">To przykładowa lista w zmyślonym sklepie.</string>
+    <string name="sample_clear">Zacznij własną listę</string>
+    <string name="empty_title">Czego potrzebujesz?</string>
+    <string name="empty_body">Wpisz to poniżej, pojedynczo albo całą listę naraz. Produkty ułożą się według drogi przez sklep %1$s.</string>
+    <string name="empty_no_store">Zaimportuj sklep, a lista ułoży się według miejsc, w których leżą produkty.</string>
+    <string name="import_store">Importuj plik sklepu</string>
+
+    <string name="aisle">Alejka %1$s</string>
+    <string name="unplaced_title">Gdzie to jest?</string>
+    <string name="unplaced_body">Wybierz dział raz, a ten sklep go zapamięta.</string>
+    <string name="unplaced_category">Żaden dział nie ma tu kategorii „%1$s”</string>
+    <string name="choose_section">Wybierz dział</string>
+    <string name="your_list">Twoja lista</string>
+    <string name="basket">W koszyku</string>
+    <string name="clear">Wyczyść</string>
+    <string name="edit_item">Edytuj: %1$s</string>
+    <string name="frozen_last">Mrożonki na koniec</string>
+
+    <string name="menu_clear_basket">Wyczyść koszyk</string>
+    <string name="menu_clear_all">Wyczyść całą listę</string>
+    <string name="cleared">Lista wyczyszczona</string>
+    <string name="basket_cleared">Koszyk wyczyszczony</string>
+    <string name="removed">Usunięto: %1$s</string>
+    <string name="already_listed">Już na liście: %1$s</string>
+
+    <string name="item_title">Produkt</string>
+    <string name="item_where">Gdzie to jest w sklepie %1$s?</string>
+    <string name="item_remove">Usuń z listy</string>
+
+    <string name="stores">Sklepy</string>
+    <string name="stores_help">Sklep to plik .json. Aby zrobić własny, zapisz jeden z tych sklepów z jego menu i zmień go.</string>
+    <string name="with_plan">z planem sklepu</string>
+    <string name="without_plan">bez planu sklepu</string>
+    <string name="store_save">Zapisz jako .json</string>
+    <string name="store_remove">Usuń sklep</string>
+    <string name="store_removed">Usunięto: %1$s</string>
+    <string name="store_saved">Zapisano: %1$s</string>
+    <string name="store_save_failed">Nie udało się zapisać pliku</string>
+
+    <string name="import_done">Sklep %1$s jest gotowy</string>
+    <string name="import_updated">Sklep %1$s jest zaktualizowany</string>
+    <string name="import_warnings">Zaimportowano, ale warto to sprawdzić:</string>
+    <string name="import_failed">Nie udało się zaimportować tego pliku</string>
+    <string name="import_unreadable">Nie udało się odczytać pliku.</string>
+    <string name="import_too_big">Plik ma ponad 1 MB, więc to nie jest plik sklepu.</string>
+
+    <string name="problem_not_json">To nie jest poprawny JSON.</string>
+    <string name="problem_not_json_near">To nie jest poprawny JSON. Sprawdź okolice wiersza %1$s.</string>
+    <string name="problem_not_an_object">Plik musi być jednym obiektem JSON: { … }.</string>
+    <string name="problem_wrong_type">Jedna z wartości ma zły typ.</string>
+    <string name="problem_wrong_type_at">Pole „%1$s” ma wartość złego typu.</string>
+    <string name="problem_unknown_field">Pole „%1$s” nie należy do formatu, więc zostało pominięte.</string>
+    <string name="problem_not_a_store">To nie jest plik sklepu: brakuje „format”: „%1$s”.</string>
+    <string name="problem_newer_version">Ten plik sklepu powstał dla nowszej wersji GeoGrocera. Zaktualizuj aplikację, aby go zaimportować.</string>
+    <string name="problem_no_name">Sklep nie ma pola „name”.</string>
+    <string name="problem_bad_scale">Pole „metresPerCell” musi być między 0 a 100.</string>
+    <string name="problem_no_sections">Sklep nie ma pola „sections”.</string>
+    <string name="problem_section_without_id">Dział %1$s nie ma pola „id”.</string>
+    <string name="problem_section_id_repeated">Dział %1$s powtarza id „%2$s”.</string>
+    <string name="problem_section_id_reserved">Dział %1$s używa znaku „%2$s”, który na mapie oznacza coś innego.</string>
+    <string name="problem_section_id_too_long">Dział %1$s musi mieć jednoznakowe id, bo tym znakiem jest rysowany na mapie.</string>
+    <string name="problem_unknown_category">Dział %1$s ma nieznaną kategorię „%2$s”.</string>
+    <string name="problem_misspelt_category">Dział %1$s ma nieznaną kategorię „%2$s”. Może chodzi o „%3$s”?</string>
+    <string name="problem_unknown_product_section">Produkt „%1$s” wskazuje na dział „%2$s”, który nie istnieje.</string>
+    <string name="problem_map_empty">Pole „map” jest puste. Narysuj mapę albo je usuń.</string>
+    <string name="problem_map_too_big">Mapa ma %1$s znaków, a może mieć najwyżej %2$s. Niech każdy znak oznacza większy kwadrat.</string>
+    <string name="problem_map_unknown_symbol">Na mapie jest znak „%1$s” (wiersz %2$s, kolumna %3$s), ale żaden dział nie ma takiego id.</string>
+    <string name="problem_map_without_entrance">Na mapie nie ma wejścia. Oznacz je znakiem „%1$s”.</string>
+    <string name="problem_map_without_checkout">Na mapie nie ma kasy. Oznacz ją znakiem „%1$s”.</string>
+    <string name="problem_no_way_through">Od wejścia nie da się dojść do kasy.</string>
+    <string name="problem_section_not_on_map">Działu „%1$s” (%2$s) nie ma na mapie.</string>
+    <string name="problem_section_unreachable">Do działu „%1$s” (%2$s) nie da się dojść od wejścia.</string>
+
+    <string name="map_description">Plan sklepu %1$s</string>
+    <string name="map_route">Trasa: %1$s</string>
+    <string name="map_entrance">Wejście</string>
+    <string name="map_checkout">Kasy</string>
+</resources>

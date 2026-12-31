@@ -1,5 +1,8 @@
 package io.github.barmy49.geogrocer.core
 
+/** A product named somewhere in a text, from token [start] up to but not including [end]. */
+internal class Mention(val start: Int, val end: Int, val categoryId: String?)
+
 /** What an item was recognised as. [sectionId] is set when the store itself says where the product is. */
 data class Match(val categoryId: String?, val sectionId: String?)
 
@@ -40,6 +43,17 @@ class ItemMatcher(products: Map<String, String> = emptyMap()) {
         return Match(hit.entry.categoryId, hit.entry.sectionId)
     }
 
+    /** Every product named in [tokens], in order. [language] is what the text is in, if that is known. */
+    internal fun mentions(tokens: List<Token>, language: Language): List<Mention> {
+        val hits = longestHits(tokens, productIndex)
+            // A word of the other language has to be spelled exactly like that to count.
+            .filter { it.entry.language == language || it.entry.language == null || it.exactness == 2 }
+            .sortedWith(compareBy({ it.start }, { -it.entry.tokens.size }, { -it.exactness }))
+        val mentions = mutableListOf<Mention>()
+        for (hit in hits) if (hit.start >= (mentions.lastOrNull()?.end ?: 0)) mentions += Mention(hit.start, hit.end, hit.entry.categoryId)
+        return mentions
+    }
+
     private companion object {
         val catalogue: List<Entry> = Catalog.categories.flatMap { category ->
             listOf(Language.EN to category.en, Language.PL to category.pl).flatMap { (language, words) ->
@@ -73,7 +87,7 @@ class ItemMatcher(products: Map<String, String> = emptyMap()) {
             return closest?.let { Token(it.first, token.polish, token.afterPreposition) } ?: token
         }
 
-        fun bestHit(tokens: List<Token>, products: Map<String, List<Entry>>): Hit? {
+        fun longestHits(tokens: List<Token>, products: Map<String, List<Entry>>): List<Hit> {
             val hits = tokens.indices.flatMap { start ->
                 val first = tokens[start]
                 setOf(first.raw, first.en, first.pl)
@@ -86,7 +100,11 @@ class ItemMatcher(products: Map<String, String> = emptyMap()) {
                     }
             }
             // "peanut butter" is not butter: drop hits that sit inside a longer one.
-            val longest = hits.filter { a -> hits.none { b -> b.start <= a.start && a.end <= b.end && b.entry.tokens.size > a.entry.tokens.size } }
+            return hits.filter { a -> hits.none { b -> b.start <= a.start && a.end <= b.end && b.entry.tokens.size > a.entry.tokens.size } }
+        }
+
+        fun bestHit(tokens: List<Token>, products: Map<String, List<Entry>>): Hit? {
+            val longest = longestHits(tokens, products)
             // "beef steak" is beef, not just meat: drop hits that only name a wider category.
             val whole = longest.filter { a -> longest.none { b -> !b.afterPreposition && b.entry.isPartOf(a.entry) } }
             if (whole.isEmpty()) return null

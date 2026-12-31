@@ -1,8 +1,8 @@
 package io.github.barmy49.geogrocer.core
 
+import io.github.barmy49.geogrocer.core.StoreProblem.Kind
 import java.io.File
 import kotlin.test.Test
-import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
@@ -66,10 +66,10 @@ class StoreFileTest {
         val errors = errors(file("$dairy, $dairy, { \"name\": \"Nameless\" }", """"#@..#", "#.Q.#" """))
         assertEquals(
             listOf(
-                "Section 2 (Dairy) repeats the id \"D\".",
-                "Section 3 (Nameless) has no \"id\".",
-                "The map uses \"Q\" (row 2, column 3), but no section has that id.",
-                "The map has no checkout. Mark it with \"$\".",
+                StoreProblem(Kind.SECTION_ID_REPEATED, "2 (Dairy)", "D"),
+                StoreProblem(Kind.SECTION_WITHOUT_ID, "3 (Nameless)"),
+                StoreProblem(Kind.MAP_UNKNOWN_SYMBOL, "Q", 2, 3),
+                StoreProblem(Kind.MAP_WITHOUT_CHECKOUT, "$"),
             ),
             errors,
         )
@@ -77,26 +77,39 @@ class StoreFileTest {
 
     @Test
     fun `sections that cannot be reached are refused`() {
-        assertEquals(listOf("\"Dairy\" (D) cannot be reached from the entrance."), errors(file(dairy, """"@.$", "###", "D##" """)))
-        assertEquals(listOf("\"Dairy\" (D) is not on the map."), errors(file(dairy, """"@.$" """)))
-        assertEquals(listOf("There is no way to walk from the entrance to a checkout."), errors(file(dairy, """"@.#$", "D.#." """)))
+        assertEquals(listOf(StoreProblem(Kind.SECTION_UNREACHABLE, "Dairy", "D")), errors(file(dairy, """"@.$", "###", "D##" """)))
+        assertEquals(listOf(StoreProblem(Kind.SECTION_NOT_ON_MAP, "Dairy", "D")), errors(file(dairy, """"@.$" """)))
+        assertEquals(listOf(StoreProblem(Kind.NO_WAY_THROUGH)), errors(file(dairy, """"@.#$", "D.#." """)))
     }
 
     @Test
     fun `misspelt categories and stray products are warnings`() {
         val result = accepted(file("""{ "id": "D", "stocks": ["diary", "milk"] }""", extra = """, "products": { "tofu": "X" }, "opening": "8-22" """))
         assertEquals(listOf("milk"), result.store.sections.single().stocks)
-        assertEquals(3, result.warnings.size)
-        assertContains(result.warnings[1], "Did you mean \"dairy\"?")
+        assertEquals(
+            listOf(
+                StoreProblem(Kind.UNKNOWN_FIELD, "opening"),
+                StoreProblem(Kind.MISSPELT_CATEGORY, "1 (D)", "diary", "dairy"),
+                StoreProblem(Kind.UNKNOWN_PRODUCT_SECTION, "tofu", "X"),
+            ),
+            result.warnings,
+        )
     }
 
     @Test
     fun `other files are refused politely`() {
-        assertContains(errors("hello").single(), "JSON")
-        assertContains(errors("[1, 2]").single(), "one JSON object")
-        assertContains(errors("""{ "name": "package" }""").single(), "not a store file")
-        assertContains(errors("""{ "format": "geogrocer-store", "version": 2 }""").single(), "newer version")
-        assertContains(errors("""{ "format": "geogrocer-store", "sections": "none" }""").single(), "\"sections\" has the wrong type")
-        assertContains(errors("{\n\"format\": \"geogrocer-store\",\n\"name\" \"Shop\"\n}").single(), "line 3")
+        assertEquals(Kind.NOT_AN_OBJECT, errors("hello").single().kind)
+        assertEquals(Kind.NOT_AN_OBJECT, errors("[1, 2]").single().kind)
+        assertEquals(StoreProblem(Kind.NOT_A_STORE, "geogrocer-store"), errors("""{ "name": "package" }""").single())
+        assertEquals(StoreProblem(Kind.NEWER_VERSION), errors("""{ "format": "geogrocer-store", "version": 2 }""").single())
+        assertEquals(StoreProblem(Kind.WRONG_TYPE_AT, "sections"), errors("""{ "format": "geogrocer-store", "sections": "none" }""").single())
+        assertEquals(StoreProblem(Kind.NOT_JSON_NEAR, 3), errors("{\n\"format\": \"geogrocer-store\",\n\"name\" \"Shop\"\n}").single())
+    }
+
+    @Test
+    fun `sections can be named in several languages`() {
+        val store = accepted(file("""{ "id": "D", "name": "Nabiał", "names": { "en": "Dairy", "de": " " } }""")).store
+        assertEquals(listOf("Dairy", "Nabiał", "Nabiał"), listOf("en", "pl", "de").map(store.sections.single()::nameIn))
+        assertEquals(store.sections, accepted(store.file.write()).store.sections)
     }
 }
