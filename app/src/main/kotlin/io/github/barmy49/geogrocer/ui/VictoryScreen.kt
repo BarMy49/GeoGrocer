@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.foundation.text.TextAutoSize
@@ -42,6 +43,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import io.github.barmy49.geogrocer.R
 import io.github.barmy49.geogrocer.core.RunRecord
+import io.github.barmy49.geogrocer.core.Skip
 import io.github.barmy49.geogrocer.core.Split
 import kotlin.math.PI
 import kotlin.math.cos
@@ -63,7 +65,7 @@ fun VictoryScreen(result: RunRecord, previousBest: RunRecord?, onSave: () -> Uni
                         stringResource(R.string.figure_items) to result.picks.size.toString(),
                         stringResource(R.string.figure_stops) to splits.size.toString(),
                         result.metres?.let { stringResource(R.string.figure_walked) to distance(it) },
-                        if (result.picks.isNotEmpty()) stringResource(R.string.figure_per_item) to clock(result.millis / result.picks.size) else null,
+                        if (result.picks.isNotEmpty()) stringResource(R.string.figure_per_item) to clock(result.millisInStore / result.picks.size) else null,
                         (if (isBest) result else previousBest)?.let { stringResource(R.string.figure_best) to preciseClock(it.millis) },
                     ),
                     Modifier.padding(horizontal = 16.dp, vertical = 16.dp),
@@ -71,6 +73,10 @@ fun VictoryScreen(result: RunRecord, previousBest: RunRecord?, onSave: () -> Uni
             }
             item { SectionTitle(stringResource(R.string.splits)) }
             itemsIndexed(splits) { index, split -> SplitRow(index + 1, split) }
+            if (result.skips.isNotEmpty()) {
+                item { SectionTitle(stringResource(R.string.skipped), stringResource(R.string.skipped_body)) }
+                items(result.skips) { SkipRow(it) }
+            }
         }
     }
 }
@@ -93,6 +99,7 @@ private fun Tag(result: RunRecord, previousBest: RunRecord?, isBest: Boolean) {
                 stringResource(
                     when {
                         !result.complete -> R.string.victory_partial
+                        !isBest && result.skips.isNotEmpty() -> R.string.victory_skipped
                         !isBest -> R.string.victory_complete
                         previousBest == null -> R.string.victory_first
                         else -> R.string.victory_best
@@ -114,6 +121,12 @@ private fun Tag(result: RunRecord, previousBest: RunRecord?, isBest: Boolean) {
                 },
                 style = MaterialTheme.typography.bodyLarge,
             )
+            if (result.skips.isNotEmpty()) {
+                Text(
+                    pluralStringResource(R.plurals.victory_penalty, result.skips.size, result.skips.size, clock(result.penalty)),
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+            }
         }
     }
 }
@@ -171,6 +184,20 @@ private fun SplitRow(number: Int, split: Split) {
             Text(pluralStringResource(R.plurals.items, split.items, split.items), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodySmall)
         }
         Text(clock(split.at), style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"))
+    }
+}
+
+@Composable
+private fun SkipRow(skip: Skip) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .semantics(mergeDescendants = true) {}
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        Arrangement.spacedBy(12.dp),
+    ) {
+        Text(skip.name.replaceFirstChar(Char::titlecase), Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+        Text(signedClock(skip.penalty), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.titleLarge.copy(fontFeatureSettings = "tnum"))
     }
 }
 

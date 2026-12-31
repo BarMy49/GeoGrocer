@@ -48,8 +48,8 @@ data class ShoppingUi(
     /** The section an item with this text belongs in. */
     fun sectionOf(text: String): Section? = planner?.sectionFor(text)
 
-    /** How many items the timed trip is about: those collected since the start and those still to get. */
-    val runItems: Int = (state.run?.picks?.size ?: 0) + state.items.count { !it.ticked }
+    /** How many items the timed trip is about: those collected or skipped since the start and those still to get. */
+    val runItems: Int = (state.run?.done ?: 0) + state.open.size
 
     /** The time to beat in this store with a list of this size. */
     val best: RunRecord? = state.history.best(store?.id, RunSize.of(runItems))
@@ -63,7 +63,7 @@ data class ShoppingUi(
         val planner = if (sameStore) planner else store?.let { TripPlanner(it, saved?.corrections.orEmpty()) }
         // A trip through another store says nothing about this one.
         val previous = trip.takeIf { saved?.file == this.state.activeStore?.file }
-        return ShoppingUi(state, store, planner?.plan(state.items, state.frozenLast, System.currentTimeMillis(), previous), planner)
+        return ShoppingUi(state, store, planner?.plan(state.items - state.skipped.toSet(), state.frozenLast, System.currentTimeMillis(), previous), planner)
     }
 }
 
@@ -72,6 +72,8 @@ sealed interface Notice {
     /** What was understood from a dictated list. [replaced] are the items that were on the list before under one of the [ids]. */
     data class ItemsHeard(val texts: List<String>, val ids: Set<Long>, val replaced: List<ShoppingItem>) : Notice
     data class StoreRemoved(val store: SavedStore) : Notice
+    /** [penalty] in milliseconds. */
+    data class ItemSkipped(val id: Long, val name: String, val penalty: Long) : Notice
     data class RunDropped(val message: Int, val run: Run, val result: RunRecord?) : Notice
     data class RecordRemoved(val record: RunRecord) : Notice
     data class Message(val message: Int, val argument: String? = null) : Notice
@@ -197,15 +199,35 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
             val items = state.items.map { if (it.id == id) it.copy(tickedAt = if (ticked) now else null) else it }
             val next = state.copy(items = items, run = state.run?.follow(state.items, items))
             // The last item in the basket stops the clock.
-            if (ticked && items.none { !it.ticked }) next.finished(now) else next
+            if (ticked && next.open.isEmpty()) next.finished(now) else next
         }
     }
+
+    /** Leaves an item out of the speedrun, for a price. Skipping the last one stops the clock, unless the basket is empty. */
+    fun skip(item: ShoppingItem) {
+        val now = System.currentTimeMillis()
+        viewModelScope.launch {
+            var penalty = 0L
+            val state = data.updateData { state ->
+                val run = state.run?.takeIf { it.speedrun } ?: return@updateData state
+                penalty = state.skipPenalty * 1000L
+                val next = state.copy(run = run.skip(item, now, penalty))
+                if (next.open.isEmpty() && next.run?.picks?.isNotEmpty() == true) next.finished(now) else next
+            }
+            // The victory screen lists what was skipped.
+            if (state.run != null && state.result == null) noticeChannel.send(Notice.ItemSkipped(item.id, ItemText.parse(item.text).name, penalty))
+        }
+    }
+
+    fun unskip(id: Long) = update { it.copy(run = it.run?.unskip(id)) }
+
+    fun setSkipPenalty(seconds: Int) = update { it.copy(skipPenalty = seconds) }
 
     private fun AppState.finished(now: Long): AppState {
         if (run == null || result != null) return this
         // Up to Android 12, the application itself does not know about a language chosen in the menu.
         val language = ContextCompat.getString(app, R.string.language_tag).substringBefore('-')
-        return copy(result = ui.value?.finish(run, now, items.count { !it.ticked }, language))
+        return copy(result = ui.value?.finish(run, now, open.size, language))
     }
 
     fun startRun(speedrun: Boolean) {
@@ -280,6 +302,7 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
                 state.copy(items = items, run = state.run?.follow(state.items, items))
             }
             is Notice.StoreRemoved -> state.copy(stores = state.stores + notice.store, activeStoreId = notice.store.file.id)
+            is Notice.ItemSkipped -> state.copy(run = state.run?.unskip(notice.id))
             is Notice.RunDropped -> if (state.run == null) state.copy(run = notice.run, result = notice.result) else state
             is Notice.RecordRemoved -> state.copy(history = (state.history + notice.record).sortedBy { it.startedAt })
             is Notice.Message -> state

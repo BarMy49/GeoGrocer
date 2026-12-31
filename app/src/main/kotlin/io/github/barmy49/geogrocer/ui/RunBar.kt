@@ -138,9 +138,17 @@ private fun SpeedrunStrip(run: Run, total: Int, best: RunRecord?, onFinish: () -
                 Box(Modifier.weight(1f)) { if (best != null) Gap(run, total, best, elapsed) }
                 Button(onFinish, colors = ButtonDefaults.buttonColors(TagYellow, TagInk)) { Text(stringResource(R.string.run_finish)) }
             }
-            Track(run.picks.size.toFloat() / total.coerceAtLeast(1), best, elapsed)
+            Track(run.done.toFloat() / total.coerceAtLeast(1), best, elapsed)
             Row(Modifier.fillMaxWidth(), Arrangement.SpaceBetween, Alignment.CenterVertically) {
-                Text(progress(run, total), color = TagYellow, style = MaterialTheme.typography.labelLarge)
+                val skipped = run.skips.size
+                Text(
+                    progress(run, total) + if (skipped > 0) stringResource(R.string.separator) + stringResource(R.string.run_skipped, skipped) else "",
+                    Modifier
+                        .weight(1f)
+                        .padding(end = 8.dp),
+                    color = TagYellow,
+                    style = MaterialTheme.typography.labelLarge,
+                )
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (best != null) {
                         Spacer(
@@ -212,14 +220,14 @@ private fun Track(progress: Float, best: RunRecord?, elapsed: State<Long>) {
     }
 }
 
-/** Milliseconds since the start of the [run], refreshed every [step] while the app is on screen. */
+/** What the clock of the [run] shows, refreshed every [step] milliseconds while the app is on screen. */
 @Composable
 private fun elapsed(run: Run, step: Long): State<Long> {
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    return produceState(run.elapsed(System.currentTimeMillis()), run.startedAt, lifecycle) {
+    return produceState(run.clock(System.currentTimeMillis()), run.startedAt, run.skips, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (true) {
-                value = run.elapsed(System.currentTimeMillis())
+                value = run.clock(System.currentTimeMillis())
                 delay(step - value % step)
             }
         }
@@ -264,6 +272,14 @@ fun Countdown(ui: ShoppingUi, onGo: () -> Unit, onCancel: () -> Unit) {
                 PriceClock(best.millis, MaterialTheme.typography.headlineLarge.copy(fontSize = 64.sp, lineHeight = 68.sp))
             } else {
                 Text(stringResource(R.string.countdown_first), textAlign = TextAlign.Center, style = MaterialTheme.typography.titleLarge)
+            }
+            if (ui.state.skipPenalty > 0) {
+                Text(
+                    stringResource(R.string.countdown_skip, signedClock(ui.state.skipPenalty * 1000L)),
+                    Modifier.padding(top = 16.dp),
+                    textAlign = TextAlign.Center,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
             }
             TextButton(onCancel, Modifier.padding(top = 16.dp).heightIn(min = 48.dp), colors = ButtonDefaults.textButtonColors(contentColor = TagInk)) {
                 Text(stringResource(R.string.cancel))

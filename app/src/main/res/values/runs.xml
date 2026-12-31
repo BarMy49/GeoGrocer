@@ -10,10 +10,17 @@
     </plurals>
     <string name="run_best">Best %1$s</string>
     <string name="run_no_best">No best time yet</string>
+    <string name="run_skipped">%d skipped</string>
     <string name="run_ahead">%1$s ahead of your best time</string>
     <string name="run_behind">%1$s behind your best time</string>
     <string name="run_stopped">Timer stopped with nothing in the basket</string>
     <string name="run_discarded">Result not saved</string>
+
+    <string name="skip_item">Skip %1$s</string>
+    <string name="skipped">Skipped</string>
+    <string name="skipped_body">Still on your list after the speedrun.</string>
+    <string name="skipped_put_back">Put back</string>
+    <string name="skipped_notice">Skipped %1$s, %2$s</string>
 
     <string name="size_small">1–5\u00A0items</string>
     <string name="size_medium">6–15\u00A0items</string>
@@ -22,15 +29,21 @@
 
     <string name="countdown_target">Time to beat</string>
     <string name="countdown_first">No best time yet for a list this long. Set one!</string>
+    <string name="countdown_skip">Each item you skip: %1$s</string>
     <string name="cancel">Cancel</string>
 
     <string name="victory_best">New best time!</string>
     <string name="victory_first">First time set!</string>
     <string name="victory_complete">All in the basket!</string>
+    <string name="victory_skipped">List finished!</string>
     <string name="victory_partial">Shopping finished</string>
     <string name="victory_beaten">%1$s faster than your old best of %2$s</string>
     <string name="victory_missed">%1$s behind your best of %2$s</string>
     <string name="victory_first_body">This is now the time to beat.</string>
+    <plurals name="victory_penalty">
+        <item quantity="one">Includes %2$s for %1$d skipped item.</item>
+        <item quantity="other">Includes %2$s for %1$d skipped items.</item>
+    </plurals>
     <plurals name="victory_left">
         <item quantity="one">%d item is still on the list, so this does not count as a best time.</item>
         <item quantity="other">%d items are still on the list, so this does not count as a best time.</item>
@@ -59,11 +72,17 @@
     <string name="statistics_empty_title">Nothing timed yet</string>
     <string name="statistics_empty_body">Start the timer or a speedrun above your list. Every trip you save is added up here.</string>
     <string name="best_times">Best times</string>
-    <string name="best_times_body">Only trips with the whole list in the basket count.</string>
+    <string name="best_times_body">Only trips that got through the whole list count.</string>
     <string name="favourites">Bought most often</string>
     <string name="times">%d×</string>
     <string name="all_trips">All trips</string>
     <string name="record_left">%d left on the list</string>
     <string name="record_remove">Remove trip</string>
     <string name="record_removed">Trip removed</string>
+
+    <string name="settings">Settings</string>
+    <string name="skip_penalty">Time for a skipped item</string>
+    <string name="skip_penalty_body">Added to your time for every item you skip in a speedrun.</string>
+    <string name="seconds_less">%d seconds less</string>
+    <string name="seconds_more">%d seconds more</string>
 </resources>

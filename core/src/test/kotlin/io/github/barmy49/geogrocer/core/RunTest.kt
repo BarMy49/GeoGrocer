@@ -1,5 +1,6 @@
 package io.github.barmy49.geogrocer.core
 
+import kotlinx.serialization.json.Json
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -121,6 +122,64 @@ class RunTest {
     }
 
     @Test
+    fun `a skipped item adds its penalty to the clock from then on`() {
+        val list = list("milk", "2x bread", "eggs")
+        val one = list.tick(1, 5_000)
+        val run = Run(start, true).follow(list, one).skip(list[1], start + 8_000, 30_000)
+        assertEquals(5_000, Run(start, true).clock(start + 5_000))
+        assertEquals(7_000, run.clock(start + 7_000))
+        assertEquals(38_000, run.clock(start + 8_000))
+        assertEquals(2, run.done)
+        assertEquals(38_000, run.lastAt)
+
+        val record = run.follow(one, one.tick(3, 10_000)).finish(start + 10_000, 0, planner, "en")
+        assertEquals(40_000, record.millis)
+        assertEquals(10_000, record.millisInStore)
+        assertEquals(listOf(5_000L, 40_000L), record.picks.map { it.at })
+        assertEquals(listOf(Skip("bread", 38_000, 30_000)), record.skips)
+        assertTrue(record.complete)
+    }
+
+    @Test
+    fun `a skipped item that is put back, found or asked for again costs nothing`() {
+        val list = list("milk", "bread")
+        val run = Run(start, true).skip(list[0], start + 1_000, 30_000)
+        assertEquals(2_000, run.unskip(1).clock(start + 2_000))
+        val found = run.follow(list, list.tick(1, 2_000))
+        assertEquals(emptyMap(), found.skips)
+        assertEquals(setOf(1L), found.picks.keys)
+        assertEquals(emptyMap(), run.follow(list, list.map { if (it.id == 1L) it.copy(text = "2x milk") else it }).skips)
+        // Something else in the basket leaves it skipped.
+        assertEquals(setOf(1L), run.follow(list, list.tick(2, 2_000)).skips.keys)
+    }
+
+    @Test
+    fun `skipping does not move a run to a shorter list`() {
+        val five = record(1_000, 2_000, 3_000, 4_000, 5_000)
+        assertEquals(RunSize.SMALL, five.size)
+        assertEquals(RunSize.MEDIUM, five.copy(skips = listOf(Skip("eggs", 4_500, 500))).size)
+    }
+
+    @Test
+    fun `a ghost that skipped something can be raced`() {
+        val ghost = record(10_000, 60_000).copy(skips = listOf(Skip("eggs", 40_000, 30_000)))
+        assertEquals(40_000, ghost.timeAt(2f / 3))
+        assertEquals(0.5f, ghost.progressAt(25_000))
+        val list = list("milk", "bread", "eggs")
+        val run = Run(start, true).skip(list[0], start + 5_000, 15_000)
+        assertEquals(10_000, ghost.gap(run, 3, 20_000))
+    }
+
+    @Test
+    fun `runs saved before there was skipping can still be read`() {
+        val old = """{"startedAt":1,"millis":2000,"speedrun":true,"storeId":"lidl","storeName":"Lidl","picks":[{"name":"milk","at":1000},{"name":"bread","at":2000}]}"""
+        val record = Json.decodeFromString<RunRecord>(old)
+        assertEquals(emptyList(), record.skips)
+        assertEquals(1_000, record.timeAt(0.5f))
+        assertEquals(record, Json.decodeFromString<RunRecord>(Json.encodeToString(record)))
+    }
+
+    @Test
     fun `statistics add everything up`() {
         val records = listOf(
             record(10_000, 20_000, day = 1),
@@ -133,8 +192,13 @@ class RunTest {
         assertEquals(65_000, statistics.millis)
         assertEquals(16_250, statistics.millisPerItem)
         assertEquals(120, statistics.metres)
+        assertEquals(0, statistics.skipped)
         assertEquals(listOf("lidl" to 20_000L, "auchan" to 40_000L), statistics.bestTimes.map { it.storeId to it.millis })
         assertEquals(listOf("Milk" to 3), statistics.favourites)
+        val skipped = Statistics(listOf(record(10_000, 50_000).copy(skips = listOf(Skip("eggs", 45_000, 30_000)))))
+        assertEquals(1, skipped.skipped)
+        assertEquals(20_000, skipped.millis)
+        assertEquals(10_000, skipped.millisPerItem)
         assertNull(Statistics(emptyList()).millisPerItem)
         assertNull(Statistics(emptyList()).metres)
     }

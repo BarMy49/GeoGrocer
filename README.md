@@ -6,7 +6,7 @@ An Android shopping list that sorts itself by where things are in the store. Wri
   <img src="docs/images/biedronka.png" width="260" alt="Shopping list sorted by stops, with the route drawn on the floor plan of a Biedronka">
   <img src="docs/images/auchan.png" width="260" alt="The same list in an Auchan, in a different order">
   <img src="docs/images/lidl-dark.png" width="260" alt="The same list in a Lidl, in the dark theme">
-  <img src="docs/images/speedrun.png" width="260" alt="A speedrun, seven seconds ahead of the best time">
+  <img src="docs/images/speedrun.png" width="260" alt="A speedrun with one item skipped, eighteen seconds ahead of the best time">
   <img src="docs/images/victory.png" width="260" alt="The victory screen with a new best time and the time at every stop">
 </p>
 
@@ -20,7 +20,7 @@ An Android shopping list that sorts itself by where things are in the store. Wri
 - **Learns.** If a store keeps something in an odd place, choose the section once. Exporting the store includes what it learned.
 - **Leaves frozen food for last**, if you ask it to.
 - **Times your trip.** The timer stops by itself with the last item, and a summary shows how long every stop took.
-- **Races you.** In a speedrun you compete with your best time, which runs along as a ghost. Best times are kept for each store and list size, because three items are always faster than thirty.
+- **Races you.** In a speedrun you compete with your best time, which runs along as a ghost. Best times are kept for each store and list size, because three items are always faster than thirty. An item you can't find can be skipped for a time penalty, which you choose in the settings.
 - **Keeps statistics**: trips, items, time, distance, best times and what you buy most often.
 
 ## Stores are JSON files

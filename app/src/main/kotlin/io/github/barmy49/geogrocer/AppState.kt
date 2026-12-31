@@ -34,7 +34,15 @@ data class AppState(
     val result: RunRecord? = null,
     /** Every saved trip, oldest first. */
     val history: List<RunRecord> = emptyList(),
+    /** Seconds that a skipped item adds to a speedrun. */
+    val skipPenalty: Int = 30,
 ) {
+    /** The items given up on in this speedrun. They are still on the list when it is over. */
+    val skipped: List<ShoppingItem> get() = items.filter { it.id in run?.skips.orEmpty() }
+
+    /** The items still to get. */
+    val open: List<ShoppingItem> get() = items.filter { !it.ticked && it.id !in run?.skips.orEmpty() }
+
     val activeStore: SavedStore? get() = stores.find { it.file.id == activeStoreId } ?: stores.firstOrNull()
 }
 
