@@ -68,7 +68,7 @@ class ShoppingAppTest {
         waitFor("What do you need?")
     }
 
-    /** The route as the floor plan reads it out: "1 Vegetables, 2 Bakery". */
+    /** The route as the floor plan reads it out: "1 Warzywa, 2 Piekarnia". */
     private fun route(): String {
         val plan = compose.onNode(hasContentDescription("Floor plan of", substring = true)).fetchSemanticsNode()
         return plan.config[SemanticsProperties.ContentDescription].single().substringAfter("Route: ", "")
@@ -95,7 +95,7 @@ class ShoppingAppTest {
 
     @Test
     fun `first launch shows a sorted sample list`() {
-        waitFor("Example Supermarket")
+        waitFor("Biedronka Trawiasta")
         waitFor("13 items")
         assertTrue(route(), route().startsWith("1 "))
     }
@@ -104,7 +104,7 @@ class ShoppingAppTest {
     fun `items are sorted by the way through the store as they are added`() {
         startOwnList()
         add("beer, ice cream, carrots, 1,5 kg apples")
-        waitForRoute("1 Fruit, 2 Vegetables, 3 Freezers, 4 Beer & wine")
+        waitForRoute("1 Owoce, 2 Warzywa, 3 Piwo, wino i alkohole, 4 Mrożonki")
         waitFor("1,5 kg")
     }
 
@@ -112,9 +112,9 @@ class ShoppingAppTest {
     fun `ticking an item moves on to the next stop and it can be unticked again`() {
         startOwnList()
         add("beer, carrots")
-        waitForRoute("1 Vegetables, 2 Beer & wine")
+        waitForRoute("1 Warzywa, 2 Piwo, wino i alkohole")
         compose.onNodeWithText("carrots").performClick()
-        waitForRoute("1 Beer & wine")
+        waitForRoute("1 Piwo, wino i alkohole")
         waitFor("In the basket")
         compose.onNodeWithText("carrots").assertIsOn().performClick()
         waitUntilGone("In the basket")
@@ -126,14 +126,14 @@ class ShoppingAppTest {
         add("gizmo")
         waitFor("Where are these?")
         compose.onNodeWithText("Choose section").performClick()
-        waitFor("Where is it in Example Supermarket?")
-        compose.onNode(hasText("Bakery") and hasClickAction()).performClick()
-        waitForRoute("1 Bakery")
+        waitFor("Where is it in Biedronka Trawiasta?")
+        compose.onNode(hasText("Piekarnia") and hasClickAction()).performClick()
+        waitForRoute("1 Piekarnia")
         compose.onNodeWithContentDescription("Edit gizmo").performClick()
         compose.onNodeWithText("Remove from list").performClick()
         waitFor("What do you need?")
         add("3 gizmos")
-        waitForRoute("1 Bakery")
+        waitForRoute("1 Piekarnia")
     }
 
     @Test
@@ -148,15 +148,15 @@ class ShoppingAppTest {
     fun `another store sorts the same list its own way`() {
         startOwnList()
         add("bread, milk, crisps")
-        waitForRoute("1 Bakery, 2 Dairy wall, 3 Crisps & nuts")
-        compose.onNodeWithText("Example Supermarket").performClick()
-        compose.onNodeWithText("Example Discounter").performClick()
-        waitForRoute("1 Bakery, 2 Snacks, 3 Dairy fridges")
+        waitForRoute("1 Nabiał i jajka, 2 Piekarnia, 3 Chipsy i bakalie")
+        compose.onNodeWithText("Biedronka Trawiasta").performClick()
+        compose.onNodeWithText("Lidl Poleska").performClick()
+        waitForRoute("1 Piekarnia, 2 Mleko i jogurty, 3 Chipsy i bakalie")
     }
 
     @Test
     fun `a store file opened from another app is imported and selected`() {
-        waitFor("Example Supermarket")
+        waitFor("Biedronka Trawiasta")
         import("""{ "format": "geogrocer-store", "name": "Kiosk", "sections": [{ "id": "D", "stocks": ["dairy"] }], "map": ["#D#", "@.$"] }""")
         waitFor("Kiosk is ready")
         compose.onNodeWithText("OK").performClick()
@@ -165,12 +165,12 @@ class ShoppingAppTest {
 
     @Test
     fun `a broken store file explains itself and changes nothing`() {
-        waitFor("Example Supermarket")
+        waitFor("Biedronka Trawiasta")
         import("""{ "format": "geogrocer-store", "name": "Kiosk", "sections": [{ "id": "D" }], "map": ["#D#", "@.."] }""")
         waitFor("This file could not be imported")
         waitFor("The map has no checkout")
         compose.onNodeWithText("OK").performClick()
-        waitFor("Example Supermarket")
+        waitFor("Biedronka Trawiasta")
     }
 
     @Test
@@ -179,22 +179,22 @@ class ShoppingAppTest {
         add("gizmo")
         waitFor("Choose section")
         compose.onNodeWithText("Choose section").performClick()
-        compose.onNode(hasText("Bakery") and hasClickAction()).performClick()
-        waitForRoute("1 Bakery")
+        compose.onNode(hasText("Piekarnia") and hasClickAction()).performClick()
+        waitForRoute("1 Piekarnia")
         val uri = sharedFile("this is longer than nothing and has to be overwritten")
         compose.activityRule.scenario.onActivity { activity ->
             val viewModel = ViewModelProvider(activity)[ShoppingViewModel::class.java]
             viewModel.exportStore(viewModel.ui.value!!.state.activeStore!!, uri)
         }
-        waitFor("Saved Example Supermarket")
+        waitFor("Saved Biedronka Trawiasta")
         val exported = StoreFile.read(TestFiles.file.readText()) as StoreImport.Accepted
         assertEquals("B", exported.store.file.products["gizmo"])
     }
 
     @Test
     fun `without any store the list still works`() {
-        waitFor("Example Supermarket")
-        compose.onNodeWithText("Example Supermarket").performClick()
+        waitFor("Biedronka Trawiasta")
+        compose.onNodeWithText("Biedronka Trawiasta").performClick()
         repeat(3) { left ->
             compose.onAllNodes(hasContentDescription("More"))[0].performClick()
             compose.onNodeWithText("Remove store").performClick()

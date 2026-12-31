@@ -29,7 +29,7 @@
     <string name="shorter">%d m less than in the order you wrote it</string>
     <string name="list_empty">Nothing left to get</string>
 
-    <string name="sample_note">This is a sample list in a made-up store.</string>
+    <string name="sample_note">This is a sample list. Store maps are approximate.</string>
     <string name="sample_clear">Start my own list</string>
     <string name="empty_title">What do you need?</string>
     <string name="empty_body">Type it below, one item or a whole list at once. It is sorted by the way you walk through %1$s.</string>

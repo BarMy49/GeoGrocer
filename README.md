@@ -3,9 +3,9 @@
 An Android shopping list that sorts itself by where things are in the store. Write what you need in any order, pick a store, and GeoGrocer gives you the shortest walk from the entrance, past every shelf you need, to the checkout.
 
 <p>
-  <img src="docs/images/list.png" width="260" alt="Shopping list sorted by stops, with the route drawn on the floor plan">
-  <img src="docs/images/discounter.png" width="260" alt="The same list in another store, in a different order">
-  <img src="docs/images/dark.png" width="260" alt="Dark theme">
+  <img src="docs/images/biedronka.png" width="260" alt="Shopping list sorted by stops, with the route drawn on the floor plan of a Biedronka">
+  <img src="docs/images/auchan.png" width="260" alt="The same list in an Auchan, in a different order">
+  <img src="docs/images/lidl-dark.png" width="260" alt="The same list in a Lidl, in the dark theme">
 </p>
 
 ## What it does
@@ -32,7 +32,7 @@ A store file lists the sections and what they stock, plus an optional floor plan
 ]
 ```
 
-See [docs/store-format.md](docs/store-format.md) for the format, and [app/src/main/assets/stores](app/src/main/assets/stores) for three complete examples.
+See [docs/store-format.md](docs/store-format.md) for the format, and [app/src/main/assets/stores](app/src/main/assets/stores) for three complete examples: a Biedronka, an Auchan and a Lidl in Białystok. Their floor plans are approximate. [docs/bundled-stores.md](docs/bundled-stores.md) says which parts are known and which are guessed.
 
 Import a store from **Stores → Import store file**, or open the `.json` from a file manager or a chat and choose GeoGrocer. If the file has mistakes, the app lists all of them with their position.
 
