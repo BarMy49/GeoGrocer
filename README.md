@@ -6,6 +6,8 @@ An Android shopping list that sorts itself by where things are in the store. Wri
   <img src="docs/images/list.png" width="260" alt="Shopping list sorted by stops, with the route drawn on the floor plan">
   <img src="docs/images/discounter.png" width="260" alt="The same list in another store, in a different order">
   <img src="docs/images/dark.png" width="260" alt="Dark theme">
+  <img src="docs/images/speedrun.png" width="260" alt="A speedrun, seven seconds ahead of the best time">
+  <img src="docs/images/victory.png" width="260" alt="The victory screen with a new best time and the time at every stop">
 </p>
 
 ## What it does
