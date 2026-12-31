@@ -37,7 +37,7 @@
         <item quantity="many">%d działów</item>
         <item quantity="other">%d działu</item>
     </plurals>
-    <string name="metres">%d m do przejścia</string>
+    <string name="metres">trasa %d\u00A0m</string>
     <string name="separator">", "</string>
     <string name="shorter">O %d m krócej niż w kolejności, w jakiej powstała lista</string>
     <string name="list_empty">Wszystko już masz</string>
