@@ -13,6 +13,7 @@ An Android shopping list that sorts itself by where things are in the store. Wri
 ## What it does
 
 - **Knows what things are.** "2x milk", "strawberry yoghurt", "1,5 kg ziemniaków" and "tomatos" all end up in the right section. English and Polish work side by side, offline.
+- **Knows brands.** "Łaciate", "Tyskie", "Ptasie mleczko" and thousands of other names from [Open Food Facts](docs/open-food-facts.md) come with the app, so they work offline too.
 - **Listens.** Tap the microphone and say the whole list: "two milks bread and six eggs" becomes three items. It uses the phone's own speech recognition, so the app needs no microphone permission.
 - **Speaks English and Polish.** It follows the phone's language, and the menu switches it for this app only. Section names can be translated in the store file.
 - **Finds the shortest route.** Up to 12 sections it is the true optimum, above that very close to it.
@@ -68,7 +69,10 @@ To make a release, raise `versionCode` and `versionName` in `app/build.gradle.kt
 | --- | --- |
 | `core` | Plain Kotlin, no Android: store files, item recognition, routing |
 | `core/…/Catalog.kt` | The product categories and the words that lead to them |
+| `core/…/product-names.txt` | Brands and other names from Open Food Facts, see [docs/open-food-facts.md](docs/open-food-facts.md) |
 | `core/…/SpokenList.kt` | Cuts a dictated list into items |
 | `app` | The Compose app |
+
+Products and brands are recognised with data from [Open Food Facts](https://world.openfoodfacts.org) and its sister projects, made available under the [Open Database License](https://opendatacommons.org/licenses/odbl/1.0/). [product-names.txt](core/src/main/resources/io/github/barmy49/geogrocer/core/product-names.txt) is available under the same licence.
 
 The Barlow typeface is used under the [SIL Open Font License](licenses/Barlow-OFL.txt).

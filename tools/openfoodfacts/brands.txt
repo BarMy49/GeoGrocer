@@ -1,0 +1,19 @@
+# Well-known brands in Polish shops that Open Food Facts has too few products of, or files
+# in too many places. These lines win over what is learned from it.
+
+baby: bebilon, bebiko, dada, hipp, huggies
+beer: perła, harnaś, kasztelan, lech
+biscuits: jeżyki, pieguski, hity
+cleaning: ajax, bref, cif, fairy, finish, ludwik, jan niezbędny, sidolux, tytan
+coffee: inka
+cream: monte
+laundry: ariel, bryza, lenor, lovela, perwoll, persil, silan, vanish, vizir, woolite
+medicine: gripex, ibuprom, no-spa, polopiryna, rutinoscorbin, strepsils, theraflu
+nuts: bakalland
+paper: foxy, mola, queen, regina, velvet
+personal-care: always, bella, blend-a-med, elmex, facelle, head & shoulders, sensodyne
+pet: chappi, felix, kitekat
+spirits: ballantines, jack daniels, jagermeister, johnnie walker
+plant-milk: alpro, oatly
+soft-drinks: oshee
+sweets: knoppers, merci, michałki, milka

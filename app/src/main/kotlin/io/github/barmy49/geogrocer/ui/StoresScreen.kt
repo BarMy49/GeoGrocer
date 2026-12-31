@@ -3,6 +3,7 @@ package io.github.barmy49.geogrocer.ui
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -40,6 +41,11 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.AnnotatedString
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextLinkStyles
+import androidx.compose.ui.text.fromHtml
+import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.unit.dp
 import io.github.barmy49.geogrocer.R
 import io.github.barmy49.geogrocer.SavedStore
@@ -86,12 +92,12 @@ fun StoresScreen(
                 StoreRow(store, store.file.id == activeId, { onSelect(store.file.id.orEmpty()) }, { onSave(store, it) }, { onRemove(store) })
             }
             item {
-                Text(
-                    stringResource(R.string.stores_help),
-                    Modifier.padding(horizontal = 16.dp, vertical = 20.dp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    style = MaterialTheme.typography.bodyMedium,
-                )
+                Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp), Arrangement.spacedBy(12.dp)) {
+                    val link = TextLinkStyles(SpanStyle(textDecoration = TextDecoration.Underline))
+                    for (note in listOf(AnnotatedString(stringResource(R.string.stores_help)), AnnotatedString.fromHtml(stringResource(R.string.credit), link))) {
+                        Text(note, color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
     }

@@ -88,6 +88,7 @@
 
     <string name="stores">Sklepy</string>
     <string name="stores_help">Sklep to plik .json. Aby zrobić własny, zapisz jeden z tych sklepów z jego menu i zmień go.</string>
+    <string name="credit"><![CDATA[Produkty i marki są rozpoznawane dzięki danym z <a href="https://world.openfoodfacts.org">Open Food Facts</a>, udostępnianym na licencji <a href="https://opendatacommons.org/licenses/odbl/1.0/">Open Database License</a>.]]></string>
     <string name="with_plan">z planem sklepu</string>
     <string name="without_plan">bez planu sklepu</string>
     <string name="store_save">Zapisz jako .json</string>

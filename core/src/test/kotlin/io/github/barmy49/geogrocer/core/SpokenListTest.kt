@@ -63,6 +63,21 @@ class SpokenListTest {
     )
 
     @Test
+    fun `brands stay with their product`() = check(
+        "pl",
+        """
+        mleko łaciate | chleb | masło delma
+        piwo tyskie | chipsy lays | szampon
+        kubuś | chleb | jajka
+        kubuś jabłko | chleb
+        activia truskawka | szynka krakus | bułki
+        kawa jacobs | herbata lipton | cukier
+        majonez winiary | ketchup heinz | parówki berlinki
+        prince polo | haribo | mleko
+        """,
+    )
+
+    @Test
     fun `little words between products disappear`() {
         check("en", "add milk and bread and then some eggs", "milk", "bread", "eggs")
         check("en", "we need a cucumber plus toilet paper", "cucumber", "toilet paper")

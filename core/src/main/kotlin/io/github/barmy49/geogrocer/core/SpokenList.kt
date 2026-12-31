@@ -128,6 +128,11 @@ private fun ItemMatcher.splitBetweenProducts(words: List<String>, language: Lang
             !adjacent -> false
             before.isFrozenWord() -> true
             mention.isFrozenWord() -> next == null || phrase.firstWord(next) != phrase.lastWord(mention) + 1
+            isBrandOf(before, mention) || isBrandOf(mention, before) || isFlavourOf(mention, before) -> {
+                // The brand has its product now, so it does not take the next one as well.
+                previous = Mention(before.start, mention.end, (if (mention.flavour || mention.branded) before else mention).categoryId)
+                true
+            }
             before.categoryId == mention.categoryId && isKind(folded[from - 1], folded[to], language) -> true
             language == Language.EN -> before.isFlavourOf(stemEnglish(folded[phrase.lastWord(mention)]), folded[from - 1])
             else -> false
@@ -149,6 +154,18 @@ private val polishCaseEndings = listOf("ymi", "imi", "ym", "im", "ych", "ich", "
 
 private fun Mention.upTo(other: Mention) = Mention(start, other.end, null)
 private fun Mention.isFrozenWord() = categoryId == "frozen"
+
+/** "mleko łaciate" is one thing, "chleb łaciate" is not. */
+private fun isBrandOf(name: Mention, product: Mention): Boolean {
+    val (made, asked) = listOf(name, product).map { it.categoryId ?: return false }
+    return name.branded && !product.branded && (made in Catalog.lineage(asked) || asked in Catalog.lineage(made))
+}
+
+/** "kubuś jabłko" is one thing, "kubuś jabłka" is not. */
+private fun isFlavourOf(flavour: Mention, name: Mention): Boolean =
+    name.branded && flavour.flavour && name.categoryId?.let(Catalog::lineage).orEmpty().any { it in flavouredKinds }
+
+private val flavouredKinds = setOf("dairy", "drinks", "snacks", "ice-cream", "cereal", "baby")
 
 /** Words that name a whole kind, so that the word beside them only says which one: "makaron penne", "cheddar cheese". */
 private fun isKind(first: String, second: String, language: Language) = when (language) {

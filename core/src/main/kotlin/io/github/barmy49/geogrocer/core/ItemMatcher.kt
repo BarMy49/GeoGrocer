@@ -1,78 +1,114 @@
 package io.github.barmy49.geogrocer.core
 
-/** A product named somewhere in a text, from token [start] up to but not including [end]. */
-internal class Mention(val start: Int, val end: Int, val categoryId: String?)
+/**
+ * A product named somewhere in a text, from token [start] up to but not including [end].
+ *
+ * [branded] is for the names of real products, [flavour] for something like a strawberry in the singular.
+ */
+internal class Mention(val start: Int, val end: Int, val categoryId: String?, val branded: Boolean = false, val flavour: Boolean = false)
 
 /** What an item was recognised as. [sectionId] is set when the store itself says where the product is. */
 data class Match(val categoryId: String?, val sectionId: String?)
+
+/** How much a name says about an item that names several things. */
+internal enum class Strength {
+    /** Often just a flavour: the strawberry in "strawberry yoghurt". */
+    INGREDIENT,
+
+    /** Says who made it, and what it probably is if nothing else does. */
+    BRAND,
+    PRODUCT,
+}
+
+/** A name that items can be recognised by. */
+internal class Entry(
+    val tokens: List<Token>,
+    val language: Language?,
+    val exact: Boolean,
+    val categoryId: String?,
+    val sectionId: String?,
+    val strength: Strength,
+) {
+    fun isPartOf(other: Entry) = categoryId != null && categoryId != other.categoryId && other.categoryId in Catalog.lineage(categoryId)
+}
+
+/** Entries under every form their first word can take. */
+internal class EntryIndex(entries: List<Entry>) {
+    private val byWord: Map<String, List<Entry>> =
+        entries.flatMap { entry -> entry.tokens.first().forms.map { it to entry } }.groupBy({ it.first }, { it.second })
+
+    operator fun get(word: String): List<Entry> = byWord[word].orEmpty()
+}
 
 /**
  * Recognises free text such as "2x ser żółty" or "strawberry yoghurt".
  *
  * [products] are the store's own exceptions, product name to section id. They win over the general
- * catalogue whenever both fit the item equally well.
+ * catalogue whenever both fit the item equally well. [names] are the names and brands of real products.
  */
-class ItemMatcher(products: Map<String, String> = emptyMap()) {
+class ItemMatcher internal constructor(products: Map<String, String>, names: List<EntryIndex>) {
+    constructor(products: Map<String, String> = emptyMap()) : this(products, listOf(ProductNames.bundled))
 
-    private class Entry(
-        val tokens: List<Token>,
-        val language: Language?,
-        val exact: Boolean,
-        val categoryId: String?,
-        val sectionId: String?,
-        val ingredient: Boolean,
-    ) {
-        fun isPartOf(other: Entry) = categoryId != null && categoryId != other.categoryId && other.categoryId in Catalog.lineage(categoryId)
-    }
+    private val general = listOf(catalogueIndex) + names
 
     private class Hit(val entry: Entry, val start: Int, val exactness: Int, val afterPreposition: Boolean) {
         val end get() = start + entry.tokens.size
     }
 
-    private val productIndex: Map<String, List<Entry>> = index(
+    private val all = general + EntryIndex(
         products.mapNotNull { (name, sectionId) ->
             val tokens = tokenize(ItemText.parse(name).name).ifEmpty { return@mapNotNull null }
-            val general = bestHit(tokens, emptyMap())?.entry
-            Entry(tokens, null, false, general?.categoryId, sectionId, general?.ingredient ?: false)
+            val known = bestHit(tokens, general)?.entry
+            Entry(tokens, null, false, known?.categoryId, sectionId, known?.strength ?: Strength.PRODUCT)
         },
     )
 
     fun match(text: String): Match? {
         val tokens = tokenize(ItemText.parse(text).name)
-        val hit = bestHit(tokens, productIndex) ?: bestHit(tokens.map(::correctTypo), productIndex) ?: return null
+        return match(tokens) { tokens.map(::correctTypo) }
+    }
+
+    internal fun match(tokens: List<Token>, corrected: () -> List<Token>): Match? {
+        val hit = bestHit(tokens, all) ?: bestHit(corrected(), all) ?: return null
         return Match(hit.entry.categoryId, hit.entry.sectionId)
     }
 
     /** Every product named in [tokens], in order. [language] is what the text is in, if that is known. */
     internal fun mentions(tokens: List<Token>, language: Language): List<Mention> {
-        val hits = longestHits(tokens, productIndex)
+        val hits = longestHits(tokens, all)
             // A word of the other language has to be spelled exactly like that to count.
             .filter { it.entry.language == language || it.entry.language == null || it.exactness == 2 }
             .sortedWith(compareBy({ it.start }, { -it.entry.tokens.size }, { -it.exactness }))
         val mentions = mutableListOf<Mention>()
-        for (hit in hits) if (hit.start >= (mentions.lastOrNull()?.end ?: 0)) mentions += Mention(hit.start, hit.end, hit.entry.categoryId)
+        for (hit in hits) if (hit.start >= (mentions.lastOrNull()?.end ?: 0)) {
+            val entry = hit.entry
+            mentions += Mention(
+                hit.start, hit.end, entry.categoryId,
+                branded = entry.language == null && entry.sectionId == null && entry.strength != Strength.INGREDIENT,
+                flavour = entry.strength == Strength.INGREDIENT && hit.exactness == 2,
+            )
+        }
         return mentions
     }
 
-    private companion object {
-        val catalogue: List<Entry> = Catalog.categories.flatMap { category ->
+    internal companion object {
+        private val catalogue: List<Entry> = Catalog.categories.flatMap { category ->
             listOf(Language.EN to category.en, Language.PL to category.pl).flatMap { (language, words) ->
                 words.split(',').map(String::trim).map { word ->
-                    Entry(tokenize(word.removePrefix("=")), language, word.startsWith("="), category.id, null, category.ingredient)
+                    Entry(tokenize(word.removePrefix("=")), language, word.startsWith("="), category.id, null, if (category.ingredient) Strength.INGREDIENT else Strength.PRODUCT)
                 }
             }
         }
-        val catalogueIndex = index(catalogue)
-        val vocabulary: List<String> = catalogue.flatMap { entry -> entry.tokens.map { it.raw } }.distinct().filter { it.length >= 4 }
-        val knownForms: Set<String> = catalogue.flatMap { entry -> entry.tokens.flatMap { listOf(it.raw, it.en, it.pl) } }.toSet()
+        private val catalogueIndex = EntryIndex(catalogue)
+        private val vocabulary: List<String> = catalogue.flatMap { entry -> entry.tokens.map { it.raw } }.distinct().filter { it.length >= 4 }
+        private val knownForms: Set<String> = catalogue.flatMap { entry -> entry.tokens.flatMap { it.forms } }.toSet()
 
-        /** Entries under every form their first word can take. */
-        fun index(entries: List<Entry>): Map<String, List<Entry>> =
-            entries.flatMap { entry -> entry.tokens.first().let { setOf(it.raw, it.en, it.pl) }.map { it to entry } }
-                .groupBy({ it.first }, { it.second })
+        /** Whether [tokens] are one name in the catalogue, with nothing left over. */
+        fun isInCatalogue(tokens: List<Token>): Boolean =
+            tokens.first().forms.flatMap { catalogueIndex[it] }.any { entry -> entry.tokens.size == tokens.size && entry.tokens.indices.all { compare(tokens[it], entry.tokens[it], entry) > 0 } }
 
         /** 2 for the same word, 1 for another form of it, 0 for a different word. */
-        fun compare(word: Token, known: Token, entry: Entry): Int = when {
+        private fun compare(word: Token, known: Token, entry: Entry): Int = when {
             word.raw == known.raw -> 2
             entry.exact -> 0
             entry.language != Language.PL && word.en == known.en -> 1
@@ -87,11 +123,10 @@ class ItemMatcher(products: Map<String, String> = emptyMap()) {
             return closest?.let { Token(it.first, token.polish, token.afterPreposition) } ?: token
         }
 
-        fun longestHits(tokens: List<Token>, products: Map<String, List<Entry>>): List<Hit> {
+        private fun longestHits(tokens: List<Token>, names: List<EntryIndex>): List<Hit> {
             val hits = tokens.indices.flatMap { start ->
                 val first = tokens[start]
-                setOf(first.raw, first.en, first.pl)
-                    .flatMap { catalogueIndex[it].orEmpty() + products[it].orEmpty() }
+                first.forms.flatMap { form -> names.flatMap { it[form] } }
                     .distinct()
                     .mapNotNull { entry ->
                         if (start + entry.tokens.size > tokens.size) return@mapNotNull null
@@ -103,8 +138,8 @@ class ItemMatcher(products: Map<String, String> = emptyMap()) {
             return hits.filter { a -> hits.none { b -> b.start <= a.start && a.end <= b.end && b.entry.tokens.size > a.entry.tokens.size } }
         }
 
-        fun bestHit(tokens: List<Token>, products: Map<String, List<Entry>>): Hit? {
-            val longest = longestHits(tokens, products)
+        private fun bestHit(tokens: List<Token>, names: List<EntryIndex>): Hit? {
+            val longest = longestHits(tokens, names)
             // "beef steak" is beef, not just meat: drop hits that only name a wider category.
             val whole = longest.filter { a -> longest.none { b -> !b.afterPreposition && b.entry.isPartOf(a.entry) } }
             if (whole.isEmpty()) return null
@@ -115,7 +150,7 @@ class ItemMatcher(products: Map<String, String> = emptyMap()) {
             return whole.maxWith(
                 compareBy<Hit> { !it.afterPreposition }
                     .thenBy { it.entry.categoryId?.let(Catalog::isFrozen) ?: false }
-                    .thenBy { !it.entry.ingredient }
+                    .thenBy { it.entry.strength }
                     .thenBy { if (polish) -it.start else it.end }
                     .thenBy { it.entry.tokens.size }
                     .thenBy { it.entry.sectionId != null }
