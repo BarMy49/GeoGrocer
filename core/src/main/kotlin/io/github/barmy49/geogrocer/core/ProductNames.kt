@@ -11,10 +11,15 @@ internal object ProductNames {
     const val FILE = "product-names.txt"
 
     val bundled: EntryIndex by lazy {
-        EntryIndex(ProductNames::class.java.getResourceAsStream(FILE)!!.bufferedReader().useLines(::read))
+        val names = ProductNames::class.java.getResourceAsStream(FILE)!!.bufferedReader().useLines(::read).groupBy { EntryIndex.beginning(it.text) }
+        EntryIndex { beginning -> names[beginning].orEmpty().map(Name::toEntry) }
     }
 
-    fun read(lines: Sequence<String>): List<Entry> {
+    private class Name(val text: String, val exact: Boolean, val category: String, val strength: Strength) {
+        fun toEntry() = Entry(text.split(' ').map { Token(it, polish = false, afterPreposition = false) }, null, exact, category, null, strength)
+    }
+
+    private fun read(lines: Sequence<String>): List<Name> {
         var category = ""
         var strength = Strength.PRODUCT
         return lines.mapNotNull { line ->
@@ -25,11 +30,7 @@ internal object ProductNames {
                     strength = Strength.valueOf(line.substringAfter(' ').dropLast(1).uppercase())
                     null
                 }
-                else -> {
-                    val exact = line.startsWith("=")
-                    val tokens = line.substring(if (exact) 1 else 0).split(' ').map { Token(it, polish = false, afterPreposition = false) }
-                    Entry(tokens, null, exact, category, null, strength)
-                }
+                else -> Name(line.removePrefix("="), line.startsWith("="), category, strength)
             }
         }.toList()
     }

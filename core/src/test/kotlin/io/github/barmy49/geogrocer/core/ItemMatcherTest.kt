@@ -52,4 +52,11 @@ class ItemMatcherTest {
         }
         assertEquals(emptyList(), wrong)
     }
+
+    @Test
+    fun `every form of a word begins with the letters it is looked up by`() {
+        val names = ProductNames::class.java.getResourceAsStream(ProductNames.FILE)!!.bufferedReader().readLines().filter { !it.startsWith("#") }
+        val words = (names + Catalog.categories.flatMap { listOf(it.en, it.pl) }).flatMap(::tokenize)
+        assertEquals(emptyList(), words.filter { word -> word.forms.any { EntryIndex.beginning(it) != EntryIndex.beginning(word.raw) } }.map { it.raw })
+    }
 }

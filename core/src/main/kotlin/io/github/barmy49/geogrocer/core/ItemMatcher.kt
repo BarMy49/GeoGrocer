@@ -1,5 +1,7 @@
 package io.github.barmy49.geogrocer.core
 
+import java.util.concurrent.ConcurrentHashMap
+
 /**
  * A product named somewhere in a text, from token [start] up to but not including [end].
  *
@@ -32,12 +34,26 @@ internal class Entry(
     fun isPartOf(other: Entry) = categoryId != null && categoryId != other.categoryId && other.categoryId in Catalog.lineage(categoryId)
 }
 
-/** Entries under every form their first word can take. */
-internal class EntryIndex(entries: List<Entry>) {
-    private val byWord: Map<String, List<Entry>> =
-        entries.flatMap { entry -> entry.tokens.first().forms.map { it to entry } }.groupBy({ it.first }, { it.second })
+/**
+ * Finds entries by any form their first word can take. [starting] gives those that begin with certain
+ * two letters. It is only asked once such a word turns up, because reading thousands of names takes a while on a phone.
+ */
+internal class EntryIndex(private val starting: (String) -> List<Entry>) {
+    private val known = ConcurrentHashMap<String, Map<String, List<Entry>>>()
 
-    operator fun get(word: String): List<Entry> = byWord[word].orEmpty()
+    operator fun get(word: String): List<Entry> = known.getOrPut(beginning(word)) {
+        starting(beginning(word)).flatMap { entry -> entry.tokens.first().forms.map { it to entry } }.groupBy({ it.first }, { it.second })
+    }[word].orEmpty()
+
+    companion object {
+        /** The part of a word that is the same in all its forms. */
+        fun beginning(word: String): String = word.take(2)
+    }
+}
+
+internal fun EntryIndex(entries: List<Entry>): EntryIndex {
+    val groups = entries.groupBy { EntryIndex.beginning(it.tokens.first().raw) }
+    return EntryIndex { beginning -> groups[beginning].orEmpty() }
 }
 
 /**
