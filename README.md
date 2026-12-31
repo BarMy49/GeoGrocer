@@ -62,7 +62,21 @@ Open the project in Android Studio, or with JDK 17+ and the Android SDK installe
 ./gradlew :core:test :app:testDebugUnitTest
 ```
 
-To make a release, raise `versionCode` and `versionName` in `app/build.gradle.kts` and run `./gradlew :app:assembleRelease`. The signing key is not in the repository. Put a `keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in the project folder, otherwise the APK comes out unsigned.
+### Making a release
+
+1. Raise `versionCode` and `versionName` in `app/build.gradle.kts` on `master`.
+2. [Publish a release](https://github.com/BarMy49/GeoGrocer/releases/new) with the target `master` and the version as its tag, such as `v1.1.0`.
+
+The [Release APK](.github/workflows/release.yml) action then runs the tests, builds the signed APK and adds it to the release. It needs two secrets under **Settings → Secrets and variables → Actions**:
+
+| Secret | Value |
+| --- | --- |
+| `RELEASE_KEYSTORE_BASE64` | The keystore as text: `base64 -w0 geogrocer-release.jks` |
+| `RELEASE_KEYSTORE_PASSWORD` | Its password |
+
+To build a signed APK yourself, put a `keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in the project folder and run `./gradlew :app:assembleRelease`. Without that file the APK comes out unsigned. The key itself never goes into the repository.
+
+### Where things are
 
 | Where | What |
 | --- | --- |
