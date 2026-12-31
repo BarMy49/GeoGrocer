@@ -19,14 +19,30 @@ class StoreFileTest {
 
     @Test
     fun `the bundled stores import without a single remark`() {
-        val files = File("../app/src/main/assets/stores").listFiles().orEmpty()
-        assertTrue(files.size >= 3)
-        for (file in files) assertEquals(emptyList(), accepted(file.readText()).warnings, file.name)
+        assertTrue(bundledFiles.size >= 3)
+        for (file in bundledFiles) assertEquals(emptyList(), accepted(file.readText()).warnings, file.name)
+    }
+
+    @Test
+    fun `the bundled stores have a place for every category`() {
+        for (file in bundledFiles) {
+            val stocked = accepted(file.readText()).store.sections.flatMap { it.stocks }.toSet()
+            val parents = Catalog.categories.flatMap { Catalog.lineage(it.id).drop(1) }.toSet()
+            val homeless = Catalog.categories.map { it.id }.filter { it !in parents && Catalog.lineage(it).none(stocked::contains) }
+            assertEquals(emptyList(), homeless, file.name)
+        }
+    }
+
+    @Test
+    fun `the bundled stores name every section in both languages`() {
+        for (file in bundledFiles) {
+            assertEquals(emptyList(), accepted(file.readText()).store.file.sections.filter { it.name == null || "en" !in it.names }.map { it.id }, file.name)
+        }
     }
 
     @Test
     fun `a store survives being exported and imported again`() {
-        for (file in File("../app/src/main/assets/stores").listFiles().orEmpty()) {
+        for (file in bundledFiles) {
             val store = accepted(file.readText()).store
             assertEquals(store.file, accepted(store.file.write()).store.file)
         }

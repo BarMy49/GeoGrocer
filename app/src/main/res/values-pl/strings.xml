@@ -57,7 +57,7 @@
         <item>Jogurt grecki</item>
         <item>Cebula 1 kg</item>
     </string-array>
-    <string name="sample_note">To przykładowa lista w zmyślonym sklepie.</string>
+    <string name="sample_note">To przykładowa lista. Plany sklepów są przybliżone.</string>
     <string name="sample_clear">Zacznij własną listę</string>
     <string name="empty_title">Czego potrzebujesz?</string>
     <string name="empty_body">Wpisz to poniżej, pojedynczo albo całą listę naraz. Produkty ułożą się według drogi przez sklep %1$s.</string>

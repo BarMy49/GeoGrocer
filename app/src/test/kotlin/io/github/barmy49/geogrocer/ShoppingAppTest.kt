@@ -41,7 +41,7 @@ import java.io.File
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h2400dp-xhdpi")
+@Config(qualifiers = "en-w411dp-h2400dp-xhdpi")
 class ShoppingAppTest {
     /** The app keeps one state file per process, so every test starts by emptying it. */
     @get:Rule(order = 0)
@@ -95,7 +95,7 @@ class ShoppingAppTest {
 
     @Test
     fun `first launch shows a sorted sample list`() {
-        waitFor("Example Supermarket")
+        waitFor("Biedronka Trawiasta")
         waitFor("13 items")
         assertTrue(route(), route().startsWith("1 "))
     }
@@ -104,7 +104,7 @@ class ShoppingAppTest {
     fun `items are sorted by the way through the store as they are added`() {
         startOwnList()
         add("beer, ice cream, carrots, 1,5 kg apples")
-        waitForRoute("1 Fruit, 2 Vegetables, 3 Freezers, 4 Beer & wine")
+        waitForRoute("1 Fruit, 2 Vegetables, 3 Beer, wine & spirits, 4 Freezers")
         waitFor("1,5 kg")
     }
 
@@ -112,9 +112,9 @@ class ShoppingAppTest {
     fun `ticking an item moves on to the next stop and it can be unticked again`() {
         startOwnList()
         add("beer, carrots")
-        waitForRoute("1 Vegetables, 2 Beer & wine")
+        waitForRoute("1 Vegetables, 2 Beer, wine & spirits")
         compose.onNodeWithText("carrots").performClick()
-        waitForRoute("1 Beer & wine")
+        waitForRoute("1 Beer, wine & spirits")
         waitFor("In the basket")
         compose.onNodeWithText("carrots").assertIsOn().performClick()
         waitUntilGone("In the basket")
@@ -126,7 +126,7 @@ class ShoppingAppTest {
         add("gizmo")
         waitFor("Where are these?")
         compose.onNodeWithText("Choose section").performClick()
-        waitFor("Where is it in Example Supermarket?")
+        waitFor("Where is it in Biedronka Trawiasta?")
         compose.onNode(hasText("Bakery") and hasClickAction()).performClick()
         waitForRoute("1 Bakery")
         compose.onNodeWithContentDescription("Edit gizmo").performClick()
@@ -148,15 +148,15 @@ class ShoppingAppTest {
     fun `another store sorts the same list its own way`() {
         startOwnList()
         add("bread, milk, crisps")
-        waitForRoute("1 Bakery, 2 Dairy wall, 3 Crisps & nuts")
-        compose.onNodeWithText("Example Supermarket").performClick()
-        compose.onNodeWithText("Example Discounter").performClick()
-        waitForRoute("1 Bakery, 2 Snacks, 3 Dairy fridges")
+        waitForRoute("1 Dairy & eggs, 2 Bakery, 3 Crisps & nuts")
+        compose.onNodeWithText("Biedronka Trawiasta").performClick()
+        compose.onNodeWithText("Lidl Poleska").performClick()
+        waitForRoute("1 Bakery, 2 Milk & yoghurt, 3 Crisps & nuts")
     }
 
     @Test
     fun `a store file opened from another app is imported and selected`() {
-        waitFor("Example Supermarket")
+        waitFor("Biedronka Trawiasta")
         import("""{ "format": "geogrocer-store", "name": "Kiosk", "sections": [{ "id": "D", "stocks": ["dairy"] }], "map": ["#D#", "@.$"] }""")
         waitFor("Kiosk is ready")
         compose.onNodeWithText("OK").performClick()
@@ -165,12 +165,12 @@ class ShoppingAppTest {
 
     @Test
     fun `a broken store file explains itself and changes nothing`() {
-        waitFor("Example Supermarket")
+        waitFor("Biedronka Trawiasta")
         import("""{ "format": "geogrocer-store", "name": "Kiosk", "sections": [{ "id": "D" }], "map": ["#D#", "@.."] }""")
         waitFor("This file could not be imported")
         waitFor("The map has no checkout")
         compose.onNodeWithText("OK").performClick()
-        waitFor("Example Supermarket")
+        waitFor("Biedronka Trawiasta")
     }
 
     @Test
@@ -186,15 +186,15 @@ class ShoppingAppTest {
             val viewModel = ViewModelProvider(activity)[ShoppingViewModel::class.java]
             viewModel.exportStore(viewModel.ui.value!!.state.activeStore!!, uri)
         }
-        waitFor("Saved Example Supermarket")
+        waitFor("Saved Biedronka Trawiasta")
         val exported = StoreFile.read(TestFiles.file.readText()) as StoreImport.Accepted
         assertEquals("B", exported.store.file.products["gizmo"])
     }
 
     @Test
     fun `without any store the list still works`() {
-        waitFor("Example Supermarket")
-        compose.onNodeWithText("Example Supermarket").performClick()
+        waitFor("Biedronka Trawiasta")
+        compose.onNodeWithText("Biedronka Trawiasta").performClick()
         repeat(3) { left ->
             compose.onAllNodes(hasContentDescription("More"))[0].performClick()
             compose.onNodeWithText("Remove store").performClick()
