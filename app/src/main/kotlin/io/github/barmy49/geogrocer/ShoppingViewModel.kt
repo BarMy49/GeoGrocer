@@ -80,7 +80,7 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
     private val data = app.appState
 
     val ui: StateFlow<ShoppingUi?> = data.data
-        .filter { it.welcomed }
+        .filter { it.welcomed && it.bundledStores >= BUNDLED_VERSION }
         .runningFold(null as ShoppingUi?) { shown, state -> (shown ?: ShoppingUi(AppState(), null, null, null)).next(state) }
         .mapNotNull { it }
         .flowOn(Dispatchers.Default)
@@ -96,15 +96,32 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
-            data.updateData { state -> if (state.welcomed) state else state.welcome() }
+            data.updateData { it.welcome().addBundledStores() }
         }
     }
 
     private fun AppState.welcome(): AppState {
-        val examples = EXAMPLES.map { SavedStore((StoreFile.read(app.assets.open("stores/$it.json").reader().readText()) as StoreImport.Accepted).store.file) }
+        if (welcomed) return this
         val items = SAMPLE_LIST.mapIndexed { index, text -> ShoppingItem(index + 1L, text) }
-        return copy(stores = examples, activeStoreId = examples.first().file.id, items = items, nextItemId = items.size + 1L, welcomed = true, sampleList = true)
+        return copy(items = items, nextItemId = items.size + 1L, welcomed = true, sampleList = true)
     }
+
+    /** Puts the stores that come with the app first, in place of the ones an earlier version came with. */
+    private fun AppState.addBundledStores(): AppState {
+        if (bundledStores >= BUNDLED_VERSION) return this
+        val bundled = BUNDLED.map { name ->
+            val store = (StoreFile.read(app.assets.open("stores/$name.json").reader().readText()) as StoreImport.Accepted).store
+            stores.find { it.file.id == store.id }.replacedBy(store)
+        }
+        val gone = RETIRED + bundled.map { it.file.id }
+        val all = bundled + stores.filterNot { it.file.id in gone }
+        val active = all.find { it.file.id == activeStoreId } ?: all.first()
+        return copy(stores = all, activeStoreId = active.file.id, bundledStores = BUNDLED_VERSION)
+    }
+
+    /** The new version of a store, with the corrections that still make sense in it. */
+    private fun SavedStore?.replacedBy(store: Store) =
+        SavedStore(store.file, this?.corrections.orEmpty().filterValues { store.section(it) != null })
 
     private fun update(change: (AppState) -> AppState) {
         viewModelScope.launch { data.updateData(change) }
@@ -261,8 +278,7 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
                 data.updateData { state ->
                     val old = state.stores.find { it.file.id == result.store.id }
                     replaced = old != null
-                    val corrections = old?.corrections.orEmpty().filterValues { result.store.section(it) != null }
-                    val new = SavedStore(result.store.file, corrections)
+                    val new = old.replacedBy(result.store)
                     state.copy(
                         stores = if (old == null) state.stores + new else state.stores.map { if (it == old) new else it },
                         activeStoreId = result.store.id,
@@ -290,7 +306,13 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private companion object {
         const val MAX_FILE_BYTES = 1_000_000
-        val EXAMPLES = listOf("example-supermarket", "example-discounter", "example-corner-shop")
+        val BUNDLED = listOf("biedronka-bialystok-trawiasta", "auchan-bialystok-hetmanska", "lidl-bialystok-poleska")
+
+        /** Raise this whenever a bundled store changes, so that installed apps read the files again. */
+        const val BUNDLED_VERSION = 1
+
+        /** Stores that earlier versions came with. */
+        val RETIRED = setOf("example-supermarket", "example-discounter", "example-corner-shop")
         val SAMPLE_LIST = listOf(
             "Ice cream", "2x milk", "Apples", "Spaghetti", "Chopped tomatoes 2 cans", "Washing up liquid", "Chicken breast 500 g",
             "Bread", "Coffee", "Red peppers", "10 eggs", "Greek yoghurt", "Onions 1 kg",

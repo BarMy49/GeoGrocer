@@ -23,8 +23,10 @@ data class AppState(
     val items: List<ShoppingItem> = emptyList(),
     val nextItemId: Long = 1,
     val frozenLast: Boolean = false,
-    /** False until the example stores and the sample list were added on first launch. */
+    /** False until the sample list was added on first launch. */
     val welcomed: Boolean = false,
+    /** Which version of the bundled stores is among [stores]. 0 is before there were real ones. */
+    val bundledStores: Int = 0,
     val sampleList: Boolean = false,
     /** The trip being timed. It stays until its [result] is saved, so that the shopper can carry on after all. */
     val run: Run? = null,

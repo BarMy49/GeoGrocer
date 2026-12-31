@@ -53,6 +53,8 @@ class SpeedrunTest {
         items = listOf(ShoppingItem(1, "milk"), ShoppingItem(2, "bread")),
         nextItemId = 3,
         welcomed = true,
+        // Keeps the stores that come with the app out of the way.
+        bundledStores = Int.MAX_VALUE,
     )
 
     private fun record(millis: Long, startedAt: Long = 1_800_000_000_000) =
