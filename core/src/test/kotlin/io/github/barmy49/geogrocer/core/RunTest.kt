@@ -51,10 +51,17 @@ class RunTest {
     }
 
     @Test
+    fun `an item that returns ticked counts only if it was collected after the start`() {
+        val list = list("milk", "bread")
+        val ticked = list.tick(1, -60_000).tick(2, 1_000)
+        assertEquals(mapOf(2L to Pick("bread", 1_000)), Run(start, false).follow(list, ticked).picks)
+    }
+
+    @Test
     fun `a finished run knows the sections visited and the way walked`() {
         val list = list("milk", "bread", "yoghurt")
         val run = Run(start, true).follow(list, list.tick(2, 4_000).tick(1, 6_000).tick(3, 7_000))
-        val record = run.finish(start + 7_000, 0, planner)
+        val record = run.finish(start + 7_000, 0, planner, "en")
         assertEquals(listOf(Split("Bakery", 1, 4_000), Split("Dairy", 2, 7_000)), record.splits)
         assertEquals("Test", record.storeName)
         assertEquals(7_000, record.millis)
@@ -68,9 +75,9 @@ class RunTest {
     fun `a run works without a store and with unknown items`() {
         val list = list("gizmo")
         val run = Run(start, false).follow(list, list.tick(1, 1_000))
-        assertEquals(listOf(Split(null, 1, 1_000)), run.finish(start + 1_000, 0, planner).splits)
-        assertNull(run.finish(start + 1_000, 0, null).storeId)
-        assertNull(run.finish(start + 1_000, 0, null).metres)
+        assertEquals(listOf(Split(null, 1, 1_000)), run.finish(start + 1_000, 0, planner, "en").splits)
+        assertNull(run.finish(start + 1_000, 0, null, "en").storeId)
+        assertNull(run.finish(start + 1_000, 0, null, "en").metres)
     }
 
     @Test

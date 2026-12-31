@@ -16,7 +16,7 @@ internal fun fold(text: String): String =
 private const val POLISH_LETTERS = "ąćęłńóśźż"
 
 /** "milk for coffee" is milk: whatever follows one of these only describes the product. */
-private val prepositions = setOf("with", "in", "for", "from", "without", "no", "z", "ze", "w", "we", "do", "na", "dla", "bez", "od", "po")
+internal val prepositions = setOf("with", "in", "for", "from", "without", "no", "z", "ze", "w", "we", "do", "na", "dla", "bez", "od", "po")
 private val fillers = setOf("of", "and", "the", "a", "an", "some", "i", "oraz")
 
 /** One word of an item, with the forms it can be recognised by. */

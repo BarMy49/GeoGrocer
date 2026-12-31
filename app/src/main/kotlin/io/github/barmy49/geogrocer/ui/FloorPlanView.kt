@@ -51,7 +51,8 @@ fun FloorPlanView(store: Store, floor: FloorPlan, trip: Trip, onSectionTapped: (
     val blocks = remember(floor) { floor.blocks() }
     val tapped by rememberUpdatedState(onSectionTapped)
 
-    val route = trip.stops.joinToString { "${it.number} ${it.section.name}" }
+    val language = shownLanguage()
+    val route = trip.stops.joinToString { "${it.number} ${it.section.nameIn(language)}" }
     val description = stringResource(R.string.map_description, store.name) +
         if (route.isEmpty()) "" else ". " + stringResource(R.string.map_route, route)
 

@@ -52,6 +52,7 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
             snackbar.currentSnackbarData?.dismiss()
             val (text, undoable) = when (notice) {
                 is Notice.ItemsChanged -> resources.getString(notice.message, notice.argument) to true
+                is Notice.ItemsHeard -> resources.getString(R.string.voice_added, notice.texts.joinToString()) to true
                 is Notice.StoreRemoved -> resources.getString(R.string.store_removed, notice.store.file.name) to true
                 is Notice.RunDropped -> resources.getString(notice.message) to true
                 is Notice.RecordRemoved -> resources.getString(R.string.record_removed) to true
@@ -133,9 +134,10 @@ internal fun ImportDialog(report: ImportReport, onDismiss: () -> Unit) {
         is ImportReport.Done -> Triple(
             stringResource(if (report.replaced) R.string.import_updated else R.string.import_done, report.store.name),
             if (report.warnings.isEmpty()) storeSummary(report.store.file) else stringResource(R.string.import_warnings),
-            report.warnings,
+            report.warnings.map { it.text() },
         )
-        is ImportReport.Failed -> Triple(stringResource(R.string.import_failed), null, report.errors)
+        is ImportReport.Failed -> Triple(stringResource(R.string.import_failed), null, report.errors.map { it.text() })
+        is ImportReport.Unreadable -> Triple(stringResource(R.string.import_failed), null, listOf(stringResource(report.message)))
     }
     AlertDialog(
         onDismissRequest = onDismiss,

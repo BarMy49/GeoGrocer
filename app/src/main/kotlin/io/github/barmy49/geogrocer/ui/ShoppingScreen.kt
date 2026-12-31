@@ -1,5 +1,6 @@
 package io.github.barmy49.geogrocer.ui
 
+import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -75,6 +76,7 @@ import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextDecoration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.core.os.LocaleListCompat
 import io.github.barmy49.geogrocer.R
 import io.github.barmy49.geogrocer.ShoppingUi
 import io.github.barmy49.geogrocer.ShoppingViewModel
@@ -103,6 +105,7 @@ fun ShoppingScreen(
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val store = ui.store
     val trip = ui.trip
+    val language = shownLanguage()
 
     Scaffold(
         topBar = {
@@ -111,7 +114,11 @@ fun ShoppingScreen(
                 RunBar(ui, onTimer = { viewModel.startRun(speedrun = false) }, onSpeedrun = onSpeedrun, onFinish = viewModel::finishRun)
             }
         },
-        bottomBar = { AddBar(remember(ui) { { text -> ui.sectionOf(text)?.name } }, store != null, viewModel::add) },
+        bottomBar = {
+            AddBar(remember(ui, language) { { text -> ui.sectionOf(text)?.nameIn(language) } }, store != null, viewModel::add) {
+                VoiceButton({ viewModel.addSpoken(it, language) }, viewModel::voiceUnavailable, it)
+            }
+        },
         snackbarHost = { SnackbarHost(snackbar) },
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
@@ -222,6 +229,14 @@ private fun Header(ui: ShoppingUi, onStores: () -> Unit, onStatistics: () -> Uni
                         },
                         enabled = ui.state.items.isNotEmpty(),
                     )
+                    val otherLanguage = LocaleListCompat.forLanguageTags(stringResource(R.string.other_language_tag))
+                    DropdownMenuItem(
+                        { Text(stringResource(R.string.other_language)) },
+                        {
+                            menu = false
+                            AppCompatDelegate.setApplicationLocales(otherLanguage)
+                        },
+                    )
                 }
             }
         }
@@ -246,7 +261,7 @@ private fun MapPanel(store: Store, trip: Trip, frozenLast: Boolean, onFrozenLast
     FloorPlanView(store, store.floor ?: return, trip, { tapped = if (tapped == it) null else it })
     tapped?.let {
         val aisle = it.aisle?.let { aisle -> stringResource(R.string.aisle, aisle) }
-        Text(listOfNotNull(it.name, aisle).joinToString(stringResource(R.string.separator)), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium)
+        Text(listOfNotNull(it.nameIn(shownLanguage()), aisle).joinToString(stringResource(R.string.separator)), Modifier.padding(top = 4.dp), style = MaterialTheme.typography.titleMedium)
     }
 
     val saved = (trip.metresAsWritten ?: 0) - (trip.metres ?: 0)
@@ -266,7 +281,7 @@ private fun LazyListScope.unplaced(items: List<Unplaced>, onTick: (Long, Boolean
         }
     }
     items(items, key = { it.item.id }) { (item, category) ->
-        ItemRow(item, onTick, note = category?.let { stringResource(R.string.unplaced_category, it.label) }) {
+        ItemRow(item, onTick, note = category?.let { stringResource(R.string.unplaced_category, it.labelIn(shownLanguage())) }) {
             TextButton({ onEdit(item) }) { Text(stringResource(R.string.choose_section)) }
         }
     }
@@ -290,7 +305,7 @@ private fun LazyListScope.stop(stop: Stop, onTick: (Long, Boolean) -> Unit, onEd
                     .background(if (next) colors.tertiary else colors.onSurface, RoundedCornerShape(16.dp)),
                 Alignment.Center,
             ) { Text(stop.number.toString(), color = if (next) colors.onTertiary else colors.surface, style = MaterialTheme.typography.titleMedium) }
-            Text(stop.section.name, Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
+            Text(stop.section.nameIn(shownLanguage()), Modifier.weight(1f), style = MaterialTheme.typography.headlineSmall)
             stop.section.aisle?.let {
                 Text(stringResource(R.string.aisle, it), color = colors.onSurfaceVariant, style = MaterialTheme.typography.titleMedium)
             }
@@ -375,7 +390,7 @@ private class Target(val section: String?)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 @Composable
-private fun AddBar(preview: (String) -> String?, hasStore: Boolean, onAdd: (String) -> Unit) {
+private fun AddBar(preview: (String) -> String?, hasStore: Boolean, onAdd: (String) -> Unit, voiceButton: @Composable (Modifier) -> Unit) {
     val field = rememberTextFieldState()
     val blank = field.text.isBlank()
     // Null while there is nothing to preview: no store, no text, or several items at once.
@@ -419,13 +434,11 @@ private fun AddBar(preview: (String) -> String?, hasStore: Boolean, onAdd: (Stri
                     // Stays open, so the next item can be typed straight away.
                     onKeyboardAction = { submit() },
                 )
-                FilledIconButton(
-                    ::submit,
-                    Modifier
-                        .padding(start = 8.dp)
-                        .size(52.dp),
-                    enabled = !blank,
-                ) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add)) }
+                val button = Modifier
+                    .padding(start = 8.dp)
+                    .size(52.dp)
+                // With nothing typed there is nothing to add, so the button listens instead.
+                if (blank) voiceButton(button) else FilledIconButton(::submit, button) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add)) }
             }
         }
     }

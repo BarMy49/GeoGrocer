@@ -1,5 +1,6 @@
 package io.github.barmy49.geogrocer.core
 
+import io.github.barmy49.geogrocer.core.StoreProblem.Kind
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.SerializationException
@@ -10,7 +11,7 @@ import kotlinx.serialization.json.decodeFromJsonElement
 /**
  * A store file as written on disk. See docs/store-format.md.
  *
- * Everything is optional here so that [StoreFile.read] can report every mistake in one go, in words.
+ * Everything is optional here so that [StoreFile.read] can report every mistake in one go.
  */
 @Serializable
 data class StoreFile(
@@ -29,6 +30,8 @@ data class StoreFile(
         val id: String? = null,
         val name: String? = null,
         val aisle: String? = null,
+        /** The name in other languages, by language code: "en" to "Dairy". */
+        val names: Map<String, String> = emptyMap(),
         val stocks: List<String> = emptyList(),
     )
 
@@ -59,24 +62,26 @@ data class StoreFile(
                 json.parseToJsonElement(text.removePrefix("\uFEFF"))
             } catch (e: SerializationException) {
                 val offset = Regex("""offset (\d+)""").find(e.message.orEmpty())?.groupValues?.get(1)?.toInt()
-                val line = offset?.let { " Look around line ${text.take(it).count { c -> c == '\n' } + 1}." }.orEmpty()
-                return StoreImport.Rejected(listOf("This is not valid JSON.$line"))
+                val line = offset?.let { text.take(it).count { c -> c == '\n' } + 1 }
+                return rejected(if (line == null) StoreProblem(Kind.NOT_JSON) else StoreProblem(Kind.NOT_JSON_NEAR, line))
             }
-            val root = element as? JsonObject ?: return StoreImport.Rejected(listOf("The file has to be one JSON object: { … }."))
+            val root = element as? JsonObject ?: return rejected(StoreProblem(Kind.NOT_AN_OBJECT))
             val file = try {
                 json.decodeFromJsonElement<StoreFile>(root)
             } catch (e: IllegalArgumentException) {
                 val path = Regex("""path:? \$\.?(\S+)""").find(e.message.orEmpty())?.groupValues?.get(1)
-                return StoreImport.Rejected(listOf(path?.let { "\"$it\" has the wrong type of value." } ?: "One of the values has the wrong type."))
+                return rejected(if (path == null) StoreProblem(Kind.WRONG_TYPE) else StoreProblem(Kind.WRONG_TYPE_AT, path))
             }
-            val unknown = (root.keys - storeKeys).map { "“$it” is not part of the format, so it was ignored." }
+            val unknown = (root.keys - storeKeys).map { StoreProblem(Kind.UNKNOWN_FIELD, it) }
             return StoreValidator(file).validate(unknown)
         }
+
+        private fun rejected(problem: StoreProblem) = StoreImport.Rejected(listOf(problem))
     }
 }
 
 sealed interface StoreImport {
     /** [warnings] are things the author probably wants to fix. The store works without. */
-    data class Accepted(val store: Store, val warnings: List<String>) : StoreImport
-    data class Rejected(val errors: List<String>) : StoreImport
+    data class Accepted(val store: Store, val warnings: List<StoreProblem>) : StoreImport
+    data class Rejected(val errors: List<StoreProblem>) : StoreImport
 }

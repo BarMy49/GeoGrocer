@@ -41,7 +41,7 @@ import java.io.File
 @OptIn(ExperimentalTestApi::class)
 @RunWith(AndroidJUnit4::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(qualifiers = "w411dp-h2400dp-xhdpi")
+@Config(qualifiers = "en-w411dp-h2400dp-xhdpi")
 class ShoppingAppTest {
     /** The app keeps one state file per process, so every test starts by emptying it. */
     @get:Rule(order = 0)
@@ -68,7 +68,7 @@ class ShoppingAppTest {
         waitFor("What do you need?")
     }
 
-    /** The route as the floor plan reads it out: "1 Warzywa, 2 Piekarnia". */
+    /** The route as the floor plan reads it out: "1 Vegetables, 2 Bakery". */
     private fun route(): String {
         val plan = compose.onNode(hasContentDescription("Floor plan of", substring = true)).fetchSemanticsNode()
         return plan.config[SemanticsProperties.ContentDescription].single().substringAfter("Route: ", "")
@@ -104,7 +104,7 @@ class ShoppingAppTest {
     fun `items are sorted by the way through the store as they are added`() {
         startOwnList()
         add("beer, ice cream, carrots, 1,5 kg apples")
-        waitForRoute("1 Owoce, 2 Warzywa, 3 Piwo, wino i alkohole, 4 Mrożonki")
+        waitForRoute("1 Fruit, 2 Vegetables, 3 Beer, wine & spirits, 4 Freezers")
         waitFor("1,5 kg")
     }
 
@@ -112,9 +112,9 @@ class ShoppingAppTest {
     fun `ticking an item moves on to the next stop and it can be unticked again`() {
         startOwnList()
         add("beer, carrots")
-        waitForRoute("1 Warzywa, 2 Piwo, wino i alkohole")
+        waitForRoute("1 Vegetables, 2 Beer, wine & spirits")
         compose.onNodeWithText("carrots").performClick()
-        waitForRoute("1 Piwo, wino i alkohole")
+        waitForRoute("1 Beer, wine & spirits")
         waitFor("In the basket")
         compose.onNodeWithText("carrots").assertIsOn().performClick()
         waitUntilGone("In the basket")
@@ -127,13 +127,13 @@ class ShoppingAppTest {
         waitFor("Where are these?")
         compose.onNodeWithText("Choose section").performClick()
         waitFor("Where is it in Biedronka Trawiasta?")
-        compose.onNode(hasText("Piekarnia") and hasClickAction()).performClick()
-        waitForRoute("1 Piekarnia")
+        compose.onNode(hasText("Bakery") and hasClickAction()).performClick()
+        waitForRoute("1 Bakery")
         compose.onNodeWithContentDescription("Edit gizmo").performClick()
         compose.onNodeWithText("Remove from list").performClick()
         waitFor("What do you need?")
         add("3 gizmos")
-        waitForRoute("1 Piekarnia")
+        waitForRoute("1 Bakery")
     }
 
     @Test
@@ -148,10 +148,10 @@ class ShoppingAppTest {
     fun `another store sorts the same list its own way`() {
         startOwnList()
         add("bread, milk, crisps")
-        waitForRoute("1 Nabiał i jajka, 2 Piekarnia, 3 Chipsy i bakalie")
+        waitForRoute("1 Dairy & eggs, 2 Bakery, 3 Crisps & nuts")
         compose.onNodeWithText("Biedronka Trawiasta").performClick()
         compose.onNodeWithText("Lidl Poleska").performClick()
-        waitForRoute("1 Piekarnia, 2 Mleko i jogurty, 3 Chipsy i bakalie")
+        waitForRoute("1 Bakery, 2 Milk & yoghurt, 3 Crisps & nuts")
     }
 
     @Test
@@ -179,8 +179,8 @@ class ShoppingAppTest {
         add("gizmo")
         waitFor("Choose section")
         compose.onNodeWithText("Choose section").performClick()
-        compose.onNode(hasText("Piekarnia") and hasClickAction()).performClick()
-        waitForRoute("1 Piekarnia")
+        compose.onNode(hasText("Bakery") and hasClickAction()).performClick()
+        waitForRoute("1 Bakery")
         val uri = sharedFile("this is longer than nothing and has to be overwritten")
         compose.activityRule.scenario.onActivity { activity ->
             val viewModel = ViewModelProvider(activity)[ShoppingViewModel::class.java]
