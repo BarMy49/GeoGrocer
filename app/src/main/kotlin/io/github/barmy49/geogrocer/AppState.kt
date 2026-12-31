@@ -1,0 +1,52 @@
+package io.github.barmy49.geogrocer
+
+import android.content.Context
+import androidx.datastore.core.CorruptionException
+import androidx.datastore.core.DataStore
+import androidx.datastore.core.Serializer
+import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.dataStore
+import io.github.barmy49.geogrocer.core.ShoppingItem
+import io.github.barmy49.geogrocer.core.StoreFile
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
+import java.io.InputStream
+import java.io.OutputStream
+
+/** Everything the app remembers. */
+@Serializable
+data class AppState(
+    val stores: List<SavedStore> = emptyList(),
+    val activeStoreId: String? = null,
+    val items: List<ShoppingItem> = emptyList(),
+    val nextItemId: Long = 1,
+    val frozenLast: Boolean = false,
+    /** False until the example stores and the sample list were added on first launch. */
+    val welcomed: Boolean = false,
+    val sampleList: Boolean = false,
+) {
+    val activeStore: SavedStore? get() = stores.find { it.file.id == activeStoreId } ?: stores.firstOrNull()
+}
+
+/** [corrections] are the sections the shopper chose by hand, item name to section id. */
+@Serializable
+data class SavedStore(val file: StoreFile, val corrections: Map<String, String> = emptyMap())
+
+private object AppStateSerializer : Serializer<AppState> {
+    private val json = Json { ignoreUnknownKeys = true }
+    override val defaultValue = AppState()
+
+    override suspend fun readFrom(input: InputStream): AppState = try {
+        json.decodeFromString(input.readBytes().decodeToString())
+    } catch (e: IllegalArgumentException) {
+        throw CorruptionException("The saved state is unreadable", e)
+    }
+
+    override suspend fun writeTo(t: AppState, output: OutputStream) = output.write(json.encodeToString(t).encodeToByteArray())
+}
+
+val Context.appState: DataStore<AppState> by dataStore(
+    fileName = "state.json",
+    serializer = AppStateSerializer,
+    corruptionHandler = ReplaceFileCorruptionHandler { AppState() },
+)

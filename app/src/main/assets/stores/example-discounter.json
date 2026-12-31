@@ -1,0 +1,36 @@
+{
+  "format": "geogrocer-store",
+  "version": 1,
+  "id": "example-discounter",
+  "name": "Example Discounter",
+  "metresPerCell": 1.5,
+  "sections": [
+    { "id": "B", "name": "Bakery", "stocks": ["bakery"] },
+    { "id": "S", "name": "Snacks", "stocks": ["snacks"] },
+    { "id": "D", "name": "Drinks", "stocks": ["drinks"] },
+    { "id": "P", "name": "Pantry", "stocks": ["pantry"] },
+    { "id": "V", "name": "Fruit & vegetables", "stocks": ["produce", "flowers"] },
+    { "id": "M", "name": "Meat & fish", "stocks": ["meat", "fish", "deli"] },
+    { "id": "C", "name": "Dairy fridges", "stocks": ["dairy", "ready-meals"] },
+    { "id": "Z", "name": "Freezers", "stocks": ["frozen"] },
+    { "id": "H", "name": "Household", "stocks": ["household", "personal-care", "baby", "pet"] }
+  ],
+  "map": [
+    "######################",
+    "#VVVVVVVMMMMMMMMMCCCC#",
+    "#V..................C#",
+    "#V..................C#",
+    "#...PP..PP..ZZ..HH..C#",
+    "#...PP..PP..ZZ..HH..C#",
+    "#...PP..PP..ZZ..HH..C#",
+    "#...PP..PP..ZZ..HH..C#",
+    "#...................##",
+    "#...SS..DD..ZZ..HH..##",
+    "#...SS..DD..ZZ..HH..##",
+    "#...SS..DD..ZZ..HH..##",
+    "#B..SS..DD..ZZ..HH..##",
+    "#B..................##",
+    "#...................##",
+    "#@@########$#$#$######"
+  ]
+}

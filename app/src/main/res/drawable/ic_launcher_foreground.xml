@@ -1,0 +1,15 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Two shelves with the route winding between them -->
+    <path android:fillColor="#16130A" android:pathData="M40,30h9v32h-9zM59,46h9v32h-9z" />
+    <path
+        android:pathData="M32,74 H50 A4,4 0 0 0 54,70 V38 A4,4 0 0 1 58,34 H76"
+        android:strokeColor="#D3202B"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:strokeWidth="5" />
+    <path android:fillColor="#D3202B" android:pathData="M76,34m-5.5,0a5.5,5.5 0,1 1,11 0a5.5,5.5 0,1 1,-11 0" />
+</vector>

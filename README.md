@@ -1,0 +1,56 @@
+# GeoGrocer
+
+An Android shopping list that sorts itself by where things are in the store. Write what you need in any order, pick a store, and GeoGrocer gives you the shortest walk from the entrance, past every shelf you need, to the checkout.
+
+<p>
+  <img src="docs/images/list.png" width="260" alt="Shopping list sorted by stops, with the route drawn on the floor plan">
+  <img src="docs/images/discounter.png" width="260" alt="The same list in another store, in a different order">
+  <img src="docs/images/dark.png" width="260" alt="Dark theme">
+</p>
+
+## What it does
+
+- **Knows what things are.** "2x milk", "strawberry yoghurt", "1,5 kg ziemniaków" and "tomatos" all end up in the right section. English and Polish work side by side, offline.
+- **Finds the shortest route.** Up to 12 sections it is the true optimum, above that very close to it.
+- **Follows you.** Ticking an item off tells the app where you are, and anything you add on the way is sorted from there.
+- **Learns.** If a store keeps something in an odd place, choose the section once. Exporting the store includes what it learned.
+- **Leaves frozen food for last**, if you ask it to.
+
+## Stores are JSON files
+
+A store file lists the sections and what they stock, plus an optional floor plan drawn in plain text:
+
+```
+"map": [
+  "################",
+  "#DDDDDDDDDZZZZZ#",
+  "#..............#",
+  "#V..PP..SS..ZZ.#",
+  "#V..PP..SS..ZZ.#",
+  "#V.............#",
+  "#@@#####$#$#$###"
+]
+```
+
+See [docs/store-format.md](docs/store-format.md) for the format, and [app/src/main/assets/stores](app/src/main/assets/stores) for three complete examples.
+
+Import a store from **Stores → Import store file**, or open the `.json` from a file manager or a chat and choose GeoGrocer. If the file has mistakes, the app lists all of them with their position.
+
+## Building
+
+Open the project in Android Studio, or with JDK 17+ and the Android SDK installed:
+
+```
+./gradlew :app:installDebug              # build and install on a connected device
+./gradlew :core:test :app:testDebugUnitTest
+```
+
+Runs on Android 8.0 and later.
+
+| Where | What |
+| --- | --- |
+| `core` | Plain Kotlin, no Android: store files, item recognition, routing |
+| `core/…/Catalog.kt` | The product categories and the words that lead to them |
+| `app` | The Compose app |
+
+The Barlow typeface is used under the [SIL Open Font License](licenses/Barlow-OFL.txt).

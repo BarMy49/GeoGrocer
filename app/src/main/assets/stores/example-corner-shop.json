@@ -1,0 +1,15 @@
+{
+  "format": "geogrocer-store",
+  "version": 1,
+  "id": "example-corner-shop",
+  "name": "Example Corner Shop",
+  "sections": [
+    { "id": "door", "name": "Crates by the door", "stocks": ["produce", "flowers"] },
+    { "id": "bread", "name": "Bread shelf", "stocks": ["bakery"] },
+    { "id": "left", "name": "Left wall", "stocks": ["pantry", "snacks"] },
+    { "id": "fridge", "name": "Fridge", "stocks": ["dairy", "deli", "meat", "ready-meals", "soft-drinks", "beer"] },
+    { "id": "freezer", "name": "Freezer chest", "stocks": ["frozen"] },
+    { "id": "right", "name": "Right wall", "stocks": ["household", "personal-care", "drinks"] },
+    { "id": "counter", "name": "Behind the counter", "stocks": ["spirits", "medicine", "magazines"] }
+  ]
+}

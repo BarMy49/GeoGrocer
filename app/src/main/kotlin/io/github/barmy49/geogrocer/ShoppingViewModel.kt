@@ -1,0 +1,252 @@
+package io.github.barmy49.geogrocer
+
+import android.app.Application
+import android.net.Uri
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import io.github.barmy49.geogrocer.core.ItemText
+import io.github.barmy49.geogrocer.core.Section
+import io.github.barmy49.geogrocer.core.ShoppingItem
+import io.github.barmy49.geogrocer.core.Store
+import io.github.barmy49.geogrocer.core.StoreFile
+import io.github.barmy49.geogrocer.core.StoreImport
+import io.github.barmy49.geogrocer.core.Trip
+import io.github.barmy49.geogrocer.core.TripPlanner
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.mapNotNull
+import kotlinx.coroutines.flow.receiveAsFlow
+import kotlinx.coroutines.flow.runningFold
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import java.io.IOException
+import java.io.InputStream
+
+/** What the screens show. [store] and [trip] are null while there is no store. */
+data class ShoppingUi(
+    val state: AppState,
+    val store: Store?,
+    val trip: Trip?,
+    private val planner: TripPlanner?,
+) {
+    /** The section an item with this text belongs in. */
+    fun sectionOf(text: String): Section? = planner?.sectionFor(text)
+
+    internal fun next(state: AppState): ShoppingUi {
+        val saved = state.activeStore
+        val sameStore = saved != null && saved == this.state.activeStore
+        val store = if (sameStore) store else (saved?.file?.check() as? StoreImport.Accepted)?.store
+        val planner = if (sameStore) planner else store?.let { TripPlanner(it, saved?.corrections.orEmpty()) }
+        // A trip through another store says nothing about this one.
+        val previous = trip.takeIf { saved?.file == this.state.activeStore?.file }
+        return ShoppingUi(state, store, planner?.plan(state.items, state.frozenLast, System.currentTimeMillis(), previous), planner)
+    }
+}
+
+sealed interface Notice {
+    data class ItemsChanged(val message: Int, val argument: String?, val before: List<ShoppingItem>) : Notice
+    data class StoreRemoved(val store: SavedStore) : Notice
+    data class Message(val message: Int, val argument: String? = null) : Notice
+}
+
+sealed interface ImportReport {
+    data class Done(val store: Store, val replaced: Boolean, val warnings: List<String>) : ImportReport
+    data class Failed(val errors: List<String>) : ImportReport
+}
+
+class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
+    private val data = app.appState
+
+    val ui: StateFlow<ShoppingUi?> = data.data
+        .filter { it.welcomed }
+        .runningFold(null as ShoppingUi?) { shown, state -> (shown ?: ShoppingUi(AppState(), null, null, null)).next(state) }
+        .mapNotNull { it }
+        .flowOn(Dispatchers.Default)
+        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    private val noticeChannel = Channel<Notice>(Channel.BUFFERED)
+    val notices = noticeChannel.receiveAsFlow()
+
+    private val importQueue = MutableStateFlow(emptyList<ImportReport>())
+
+    /** One report for each imported file, shown one after the other. */
+    val importReports = importQueue.asStateFlow()
+
+    init {
+        viewModelScope.launch(Dispatchers.IO) {
+            data.updateData { state -> if (state.welcomed) state else state.welcome() }
+        }
+    }
+
+    private fun AppState.welcome(): AppState {
+        val examples = EXAMPLES.map { SavedStore((StoreFile.read(app.assets.open("stores/$it.json").reader().readText()) as StoreImport.Accepted).store.file) }
+        val items = SAMPLE_LIST.mapIndexed { index, text -> ShoppingItem(index + 1L, text) }
+        return copy(stores = examples, activeStoreId = examples.first().file.id, items = items, nextItemId = items.size + 1L, welcomed = true, sampleList = true)
+    }
+
+    private fun update(change: (AppState) -> AppState) {
+        viewModelScope.launch { data.updateData(change) }
+    }
+
+    private fun updateItems(change: (List<ShoppingItem>) -> List<ShoppingItem>) = update { it.copy(items = change(it.items)) }
+
+    /** Adds one item or a whole pasted list. Something already on the list is not added twice. */
+    fun add(text: String) {
+        val entries = ItemText.splitList(text).ifEmpty { listOf(text.trim()).filter { it.isNotEmpty() } }
+        val duplicates = mutableListOf<String>()
+        viewModelScope.launch {
+            data.updateData { state ->
+                duplicates.clear()
+                val items = state.items.toMutableList()
+                var id = state.nextItemId
+                for (entry in entries) {
+                    val new = ItemText.parse(entry)
+                    val index = items.indexOfFirst { ItemText.parse(it.text).name.equals(new.name, ignoreCase = true) }
+                    when {
+                        index < 0 -> items += ShoppingItem(id++, entry)
+                        // Needed again, or needed in a new quantity.
+                        items[index].ticked || new.quantity != null -> items[index] = ShoppingItem(items[index].id, entry)
+                        else -> duplicates += new.name
+                    }
+                }
+                state.copy(items = items, nextItemId = id)
+            }
+            duplicates.firstOrNull()?.let { noticeChannel.send(Notice.Message(R.string.already_listed, it)) }
+        }
+    }
+
+    fun setTicked(id: Long, ticked: Boolean) {
+        val now = System.currentTimeMillis()
+        updateItems { items -> items.map { if (it.id == id) it.copy(tickedAt = if (ticked) now else null) else it } }
+    }
+
+    fun rename(id: Long, text: String) {
+        if (text.isNotBlank()) updateItems { items -> items.map { if (it.id == id) it.copy(text = text.trim()) else it } }
+    }
+
+    /** Puts an item in a section of this store, now and whenever it is on the list again. */
+    fun place(itemText: String, sectionId: String) = update { state ->
+        val name = ItemText.parse(itemText).name.lowercase()
+        state.copy(stores = state.stores.map { if (it == state.activeStore) it.copy(corrections = it.corrections + (name to sectionId)) else it })
+    }
+
+    fun remove(item: ShoppingItem) = dropItems(R.string.removed, ItemText.parse(item.text).name) { it.id == item.id }
+    fun clearBasket() = dropItems(R.string.basket_cleared) { it.ticked }
+    fun clearAll() = dropItems(R.string.cleared) { true }
+
+    private fun dropItems(message: Int, argument: String? = null, drop: (ShoppingItem) -> Boolean) {
+        viewModelScope.launch {
+            var before = emptyList<ShoppingItem>()
+            data.updateData { state ->
+                before = state.items
+                state.items.filterNot(drop).let { state.copy(items = it, sampleList = state.sampleList && it.isNotEmpty()) }
+            }
+            noticeChannel.send(Notice.ItemsChanged(message, argument, before))
+        }
+    }
+
+    /** Brings back what was dropped, without losing anything added since. */
+    fun undo(notice: Notice) = update { state ->
+        when (notice) {
+            is Notice.ItemsChanged -> {
+                val now = state.items.associateBy { it.id }
+                state.copy(items = (notice.before.map { now[it.id] ?: it } + state.items).distinctBy { it.id })
+            }
+            is Notice.StoreRemoved -> state.copy(stores = state.stores + notice.store, activeStoreId = notice.store.file.id)
+            is Notice.Message -> state
+        }
+    }
+
+    fun setFrozenLast(on: Boolean) = update { it.copy(frozenLast = on) }
+
+    fun selectStore(id: String) = update { it.copy(activeStoreId = id) }
+
+    fun removeStore(store: SavedStore) {
+        update { it.copy(stores = it.stores.filterNot { saved -> saved.file.id == store.file.id }) }
+        noticeChannel.trySend(Notice.StoreRemoved(store))
+    }
+
+    fun importStores(uris: List<Uri>) {
+        viewModelScope.launch {
+            for (uri in uris) import(uri).let { report -> importQueue.update { it + report } }
+        }
+    }
+
+    fun dismissImportReport() {
+        importQueue.update { it.drop(1) }
+    }
+
+    private suspend fun import(uri: Uri): ImportReport {
+        val bytes = withContext(Dispatchers.IO) {
+            try {
+                app.contentResolver.openInputStream(uri)?.use { it.readNBytesCompat(MAX_FILE_BYTES + 1) }
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+        } ?: return ImportReport.Failed(listOf(app.getString(R.string.import_unreadable)))
+        if (bytes.size > MAX_FILE_BYTES) return ImportReport.Failed(listOf(app.getString(R.string.import_too_big)))
+
+        return when (val result = withContext(Dispatchers.Default) { StoreFile.read(bytes.decodeToString()) }) {
+            is StoreImport.Rejected -> ImportReport.Failed(result.errors)
+            is StoreImport.Accepted -> {
+                var replaced = false
+                data.updateData { state ->
+                    val old = state.stores.find { it.file.id == result.store.id }
+                    replaced = old != null
+                    val corrections = old?.corrections.orEmpty().filterValues { result.store.section(it) != null }
+                    val new = SavedStore(result.store.file, corrections)
+                    state.copy(
+                        stores = if (old == null) state.stores + new else state.stores.map { if (it == old) new else it },
+                        activeStoreId = result.store.id,
+                    )
+                }
+                ImportReport.Done(result.store, replaced, result.warnings)
+            }
+        }
+    }
+
+    /** Writes the store with everything learned about it, ready to share. */
+    fun exportStore(store: SavedStore, uri: Uri) {
+        viewModelScope.launch {
+            val saved = withContext(Dispatchers.IO) {
+                try {
+                    val text = store.file.copy(products = store.file.products + store.corrections).write()
+                    app.contentResolver.openOutputStream(uri, "wt")?.use { it.write(text.encodeToByteArray()) } != null
+                } catch (_: IOException) {
+                    false
+                }
+            }
+            noticeChannel.send(if (saved) Notice.Message(R.string.store_saved, store.file.name) else Notice.Message(R.string.store_save_failed))
+        }
+    }
+
+    private companion object {
+        const val MAX_FILE_BYTES = 1_000_000
+        val EXAMPLES = listOf("example-supermarket", "example-discounter", "example-corner-shop")
+        val SAMPLE_LIST = listOf(
+            "Ice cream", "2x milk", "Apples", "Spaghetti", "Chopped tomatoes 2 cans", "Washing up liquid", "Chicken breast 500 g",
+            "Bread", "Coffee", "Red peppers", "10 eggs", "Greek yoghurt", "Onions 1 kg",
+        )
+    }
+}
+
+private fun InputStream.readNBytesCompat(limit: Int): ByteArray {
+    val buffer = ByteArray(limit)
+    var size = 0
+    while (size < limit) {
+        val read = read(buffer, size, limit - size)
+        if (read < 0) break
+        size += read
+    }
+    return buffer.copyOf(size)
+}

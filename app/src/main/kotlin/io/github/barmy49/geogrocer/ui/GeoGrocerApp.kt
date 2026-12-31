@@ -1,0 +1,115 @@
+package io.github.barmy49.geogrocer.ui
+
+import androidx.activity.compose.BackHandler
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalResources
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.barmy49.geogrocer.ImportReport
+import io.github.barmy49.geogrocer.Notice
+import io.github.barmy49.geogrocer.R
+import io.github.barmy49.geogrocer.ShoppingViewModel
+
+// Many file managers do not know .json and call it plain text or unknown bytes.
+private val storeFileTypes = arrayOf("application/json", "text/*", "application/octet-stream")
+
+@Composable
+fun GeoGrocerApp(viewModel: ShoppingViewModel) {
+    val shown by viewModel.ui.collectAsStateWithLifecycle()
+    val reports by viewModel.importReports.collectAsStateWithLifecycle()
+    var showStores by rememberSaveable { mutableStateOf(false) }
+    val snackbar = remember { SnackbarHostState() }
+    val resources = LocalResources.current
+
+    LaunchedEffect(viewModel) {
+        viewModel.notices.collect { notice ->
+            // A newer notice replaces the one on screen instead of queueing behind it.
+            snackbar.currentSnackbarData?.dismiss()
+            val (text, undoable) = when (notice) {
+                is Notice.ItemsChanged -> resources.getString(notice.message, notice.argument) to true
+                is Notice.StoreRemoved -> resources.getString(R.string.store_removed, notice.store.file.name) to true
+                is Notice.Message -> resources.getString(notice.message, notice.argument) to false
+            }
+            val result = snackbar.showSnackbar(text, if (undoable) resources.getString(R.string.undo) else null, duration = SnackbarDuration.Short)
+            if (result == SnackbarResult.ActionPerformed) viewModel.undo(notice)
+        }
+    }
+
+    val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { viewModel.importStores(it) }
+    val import = { picker.launch(storeFileTypes) }
+
+    Surface(color = MaterialTheme.colorScheme.background) {
+        val ui = shown ?: return@Surface
+        if (showStores) {
+            BackHandler { showStores = false }
+            StoresScreen(
+                stores = ui.state.stores,
+                activeId = ui.state.activeStore?.file?.id,
+                snackbar = snackbar,
+                onBack = { showStores = false },
+                onSelect = {
+                    viewModel.selectStore(it)
+                    showStores = false
+                },
+                onImport = import,
+                onSave = viewModel::exportStore,
+                onRemove = viewModel::removeStore,
+            )
+        } else {
+            ShoppingScreen(ui, viewModel, snackbar, onStores = { showStores = true }, onImport = import)
+        }
+    }
+
+    reports.firstOrNull()?.let { report ->
+        ImportDialog(report) {
+            viewModel.dismissImportReport()
+            // The new store is selected, so show the list the way it is sorted there.
+            if (report is ImportReport.Done) showStores = false
+        }
+    }
+}
+
+@Composable
+internal fun ImportDialog(report: ImportReport, onDismiss: () -> Unit) {
+    val (title, intro, details) = when (report) {
+        is ImportReport.Done -> Triple(
+            stringResource(if (report.replaced) R.string.import_updated else R.string.import_done, report.store.name),
+            if (report.warnings.isEmpty()) storeSummary(report.store.file) else stringResource(R.string.import_warnings),
+            report.warnings,
+        )
+        is ImportReport.Failed -> Triple(stringResource(R.string.import_failed), null, report.errors)
+    }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = { TextButton(onDismiss) { Text(stringResource(R.string.ok)) } },
+        title = { Text(title) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+                intro?.let { Text(it) }
+                for (line in details) Text(line)
+            }
+        },
+    )
+}

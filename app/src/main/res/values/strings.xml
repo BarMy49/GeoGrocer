@@ -1,0 +1,82 @@
+<resources>
+    <string name="app_name">GeoGrocer</string>
+
+    <string name="no_store">No store yet</string>
+    <string name="change_store">Change store</string>
+    <string name="more">More</string>
+    <string name="back">Back</string>
+    <string name="add">Add to list</string>
+    <string name="add_hint">Add milk, 6 eggs…</string>
+    <string name="add_preview">Goes to %1$s</string>
+    <string name="add_preview_unknown">You can choose the section after adding it</string>
+    <string name="undo">Undo</string>
+    <string name="ok">OK</string>
+
+    <plurals name="items">
+        <item quantity="one">%d item</item>
+        <item quantity="other">%d items</item>
+    </plurals>
+    <plurals name="stops">
+        <item quantity="one">%d stop</item>
+        <item quantity="other">%d stops</item>
+    </plurals>
+    <plurals name="sections">
+        <item quantity="one">%d section</item>
+        <item quantity="other">%d sections</item>
+    </plurals>
+    <string name="metres">%d m to walk</string>
+    <string name="separator">", "</string>
+    <string name="shorter">%d m less than in the order you wrote it</string>
+    <string name="list_empty">Nothing left to get</string>
+
+    <string name="sample_note">This is a sample list in a made-up store.</string>
+    <string name="sample_clear">Start my own list</string>
+    <string name="empty_title">What do you need?</string>
+    <string name="empty_body">Type it below, one item or a whole list at once. It is sorted by the way you walk through %1$s.</string>
+    <string name="empty_no_store">Import a store to have your list sorted by where things are.</string>
+    <string name="import_store">Import store file</string>
+
+    <string name="aisle">Aisle %1$s</string>
+    <string name="unplaced_title">Where are these?</string>
+    <string name="unplaced_body">Choose a section once and this store remembers it.</string>
+    <string name="unplaced_category">No section here stocks “%1$s”</string>
+    <string name="choose_section">Choose section</string>
+    <string name="your_list">Your list</string>
+    <string name="basket">In the basket</string>
+    <string name="clear">Clear</string>
+    <string name="edit_item">Edit %1$s</string>
+    <string name="frozen_last">Leave frozen food for last</string>
+
+    <string name="menu_clear_basket">Clear what is in the basket</string>
+    <string name="menu_clear_all">Clear the whole list</string>
+    <string name="cleared">List cleared</string>
+    <string name="basket_cleared">Basket cleared</string>
+    <string name="removed">Removed %1$s</string>
+    <string name="already_listed">%1$s is already on the list</string>
+
+    <string name="item_title">Item</string>
+    <string name="item_where">Where is it in %1$s?</string>
+    <string name="item_remove">Remove from list</string>
+
+    <string name="stores">Stores</string>
+    <string name="stores_help">A store is a .json file. To make your own, save an example from its menu and change it.</string>
+    <string name="with_plan">floor plan</string>
+    <string name="without_plan">no floor plan</string>
+    <string name="store_save">Save as .json</string>
+    <string name="store_remove">Remove store</string>
+    <string name="store_removed">Removed %1$s</string>
+    <string name="store_saved">Saved %1$s</string>
+    <string name="store_save_failed">The file could not be saved</string>
+
+    <string name="import_done">%1$s is ready</string>
+    <string name="import_updated">%1$s is up to date</string>
+    <string name="import_warnings">Imported, but have a look at this:</string>
+    <string name="import_failed">This file could not be imported</string>
+    <string name="import_unreadable">The file could not be read.</string>
+    <string name="import_too_big">The file is larger than 1 MB, so it is not a store file.</string>
+
+    <string name="map_description">Floor plan of %1$s</string>
+    <string name="map_route">Route: %1$s</string>
+    <string name="map_entrance">Entrance</string>
+    <string name="map_checkout">Checkout</string>
+</resources>
