@@ -31,7 +31,7 @@ data class Trip(
 )
 
 /** Sorts shopping lists for one store. */
-class TripPlanner(private val store: Store, corrections: Map<String, String> = emptyMap()) {
+class TripPlanner(val store: Store, corrections: Map<String, String> = emptyMap()) {
     private val matcher = ItemMatcher(store.file.products + corrections.filterValues { store.section(it) != null })
     private val routes = store.floor?.let(::RoutePlanner)
 
@@ -69,8 +69,6 @@ class TripPlanner(private val store: Store, corrections: Map<String, String> = e
             }
             Stop(index + 1, section, inSection)
         }
-        val scale = store.floor?.metresPerCell
-        fun metres(route: Route) = scale?.let { (route.steps * it).roundToInt() }
         return Trip(
             unplaced = open.filter { sectionId(it) == null }.map { Unplaced(it, matches[it.id]?.categoryId?.let(Catalog::get)) },
             stops = stops,
@@ -82,6 +80,11 @@ class TripPlanner(private val store: Store, corrections: Map<String, String> = e
             standing = previous?.standing.orEmpty() + route?.let { it.sectionIds.zip(it.points.drop(1)) }.orEmpty(),
         )
     }
+
+    private fun metres(route: Route): Int? = store.floor?.metresPerCell?.let { (route.steps * it).roundToInt() }
+
+    /** The walk from the entrance past these sections, in exactly this order, to the checkout. Null when the store has no map to scale. */
+    fun metres(sectionIds: List<String>): Int? = store.floor?.let { floor -> routes?.route(sectionIds, floor.entrances)?.let(::metres) }
 
     private companion object {
         /** After this long, a ticked item says nothing about where the shopper is now. */

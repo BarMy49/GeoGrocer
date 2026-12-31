@@ -5,6 +5,9 @@ import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.barmy49.geogrocer.core.ItemText
+import io.github.barmy49.geogrocer.core.Run
+import io.github.barmy49.geogrocer.core.RunRecord
+import io.github.barmy49.geogrocer.core.RunSize
 import io.github.barmy49.geogrocer.core.Section
 import io.github.barmy49.geogrocer.core.ShoppingItem
 import io.github.barmy49.geogrocer.core.Store
@@ -12,6 +15,7 @@ import io.github.barmy49.geogrocer.core.StoreFile
 import io.github.barmy49.geogrocer.core.StoreImport
 import io.github.barmy49.geogrocer.core.Trip
 import io.github.barmy49.geogrocer.core.TripPlanner
+import io.github.barmy49.geogrocer.core.best
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -40,6 +44,14 @@ data class ShoppingUi(
     /** The section an item with this text belongs in. */
     fun sectionOf(text: String): Section? = planner?.sectionFor(text)
 
+    /** How many items the timed trip is about: those collected since the start and those still to get. */
+    val runItems: Int = (state.run?.picks?.size ?: 0) + state.items.count { !it.ticked }
+
+    /** The time to beat in this store with a list of this size. */
+    val best: RunRecord? = state.history.best(store?.id, RunSize.of(runItems))
+
+    internal fun finish(run: Run, now: Long, left: Int): RunRecord = run.finish(now, left, planner)
+
     internal fun next(state: AppState): ShoppingUi {
         val saved = state.activeStore
         val sameStore = saved != null && saved == this.state.activeStore
@@ -54,6 +66,8 @@ data class ShoppingUi(
 sealed interface Notice {
     data class ItemsChanged(val message: Int, val argument: String?, val before: List<ShoppingItem>) : Notice
     data class StoreRemoved(val store: SavedStore) : Notice
+    data class RunDropped(val message: Int, val run: Run, val result: RunRecord?) : Notice
+    data class RecordRemoved(val record: RunRecord) : Notice
     data class Message(val message: Int, val argument: String? = null) : Notice
 }
 
@@ -134,7 +148,7 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
                         else -> duplicates += new.name
                     }
                 }
-                state.copy(items = items, nextItemId = id)
+                state.copy(items = items, nextItemId = id, run = state.run?.follow(state.items, items))
             }
             duplicates.firstOrNull()?.let { noticeChannel.send(Notice.Message(R.string.already_listed, it)) }
         }
@@ -142,7 +156,49 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
 
     fun setTicked(id: Long, ticked: Boolean) {
         val now = System.currentTimeMillis()
-        updateItems { items -> items.map { if (it.id == id) it.copy(tickedAt = if (ticked) now else null) else it } }
+        update { state ->
+            val items = state.items.map { if (it.id == id) it.copy(tickedAt = if (ticked) now else null) else it }
+            val next = state.copy(items = items, run = state.run?.follow(state.items, items))
+            // The last item in the basket stops the clock.
+            if (ticked && items.none { !it.ticked }) next.finished(now) else next
+        }
+    }
+
+    private fun AppState.finished(now: Long): AppState =
+        if (run == null || result != null) this else copy(result = ui.value?.finish(run, now, items.count { !it.ticked }))
+
+    fun startRun(speedrun: Boolean) {
+        val now = System.currentTimeMillis()
+        update { if (it.run == null) it.copy(run = Run(now, speedrun)) else it }
+    }
+
+    /** Stops the clock with items left on the list. With nothing in the basket there is no result to show. */
+    fun finishRun() {
+        val now = System.currentTimeMillis()
+        if (ui.value?.state?.run?.picks?.isEmpty() == true) dropRun(R.string.run_stopped) else update { it.finished(now) }
+    }
+
+    /** The clock was never really stopped, so it also counts the time spent looking at the result. */
+    fun resumeRun() = update { it.copy(result = null) }
+
+    fun saveResult() = update { it.copy(run = null, result = null, history = it.history + listOfNotNull(it.result)) }
+
+    fun discardResult() = dropRun(R.string.run_discarded)
+
+    private fun dropRun(message: Int) {
+        viewModelScope.launch {
+            var before: AppState? = null
+            data.updateData { state ->
+                before = state
+                state.copy(run = null, result = null)
+            }
+            before?.run?.let { noticeChannel.send(Notice.RunDropped(message, it, before.result)) }
+        }
+    }
+
+    fun removeRecord(record: RunRecord) {
+        update { it.copy(history = it.history - record) }
+        noticeChannel.trySend(Notice.RecordRemoved(record))
     }
 
     fun rename(id: Long, text: String) {
@@ -178,6 +234,8 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
                 state.copy(items = (notice.before.map { now[it.id] ?: it } + state.items).distinctBy { it.id })
             }
             is Notice.StoreRemoved -> state.copy(stores = state.stores + notice.store, activeStoreId = notice.store.file.id)
+            is Notice.RunDropped -> if (state.run == null) state.copy(run = notice.run, result = notice.result) else state
+            is Notice.RecordRemoved -> state.copy(history = (state.history + notice.record).sortedBy { it.startedAt })
             is Notice.Message -> state
         }
     }

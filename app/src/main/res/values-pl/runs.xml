@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Stoper, speedrun, ekran zwycięstwa i statystyki -->
+<resources>
+    <string name="run_timer">Włącz stoper</string>
+    <string name="run_speedrun">Speedrun</string>
+    <string name="run_finish">Zakończ</string>
+    <plurals name="run_progress">
+        <item quantity="one">%1$d z %2$d produktu</item>
+        <item quantity="few">%1$d z %2$d produktów</item>
+        <item quantity="many">%1$d z %2$d produktów</item>
+        <item quantity="other">%1$d z %2$d produktu</item>
+    </plurals>
+    <string name="run_best">Rekord %1$s</string>
+    <string name="run_no_best">Jeszcze bez rekordu</string>
+    <string name="run_ahead">%1$s przed rekordem</string>
+    <string name="run_behind">%1$s za rekordem</string>
+    <string name="run_stopped">Stoper zatrzymany, koszyk był pusty</string>
+    <string name="run_discarded">Wynik nie został zapisany</string>
+
+    <string name="size_small">1–5\u00A0produktów</string>
+    <string name="size_medium">6–15\u00A0produktów</string>
+    <string name="size_large">ponad 15\u00A0produktów</string>
+    <string name="size_in_store">%1$s, %2$s</string>
+
+    <string name="countdown_target">Czas do pobicia</string>
+    <string name="countdown_first">Dla tak długiej listy nie ma jeszcze rekordu. Czas go ustanowić!</string>
+    <string name="cancel">Anuluj</string>
+
+    <string name="victory_best">Nowy rekord!</string>
+    <string name="victory_first">Pierwszy rekord!</string>
+    <string name="victory_complete">Wszystko w koszyku!</string>
+    <string name="victory_partial">Koniec zakupów</string>
+    <string name="victory_beaten">O %1$s szybciej niż poprzedni rekord %2$s</string>
+    <string name="victory_missed">%1$s za rekordem %2$s</string>
+    <string name="victory_first_body">Od teraz to jest czas do pobicia.</string>
+    <plurals name="victory_left">
+        <item quantity="one">Na liście został jeszcze %d produkt, więc ten czas nie liczy się do rekordu.</item>
+        <item quantity="few">Na liście zostały jeszcze %d produkty, więc ten czas nie liczy się do rekordu.</item>
+        <item quantity="many">Na liście zostało jeszcze %d produktów, więc ten czas nie liczy się do rekordu.</item>
+        <item quantity="other">Na liście zostało jeszcze %d produktu, więc ten czas nie liczy się do rekordu.</item>
+    </plurals>
+    <string name="victory_new">Nowość</string>
+    <string name="victory_save">Zapisz wynik</string>
+    <string name="victory_resume">Kupuję dalej</string>
+    <string name="victory_discard">Nie zapisuj</string>
+
+    <string name="figure_items">Produkty</string>
+    <string name="figure_stops">Przystanki</string>
+    <string name="figure_walked">Trasa</string>
+    <string name="figure_per_item">Na produkt</string>
+    <string name="figure_best">Rekord</string>
+    <string name="figure_trips">Zakupy</string>
+    <string name="figure_total">Czas w sklepach</string>
+    <string name="metres_short">%d m</string>
+    <string name="kilometres">%s km</string>
+    <string name="minutes">%d min</string>
+    <string name="hours_minutes">%1$d godz. %2$d min</string>
+
+    <string name="splits">Przystanek po przystanku</string>
+    <string name="split_elsewhere">Gdzie indziej</string>
+
+    <string name="statistics">Statystyki</string>
+    <string name="statistics_empty_title">Nic jeszcze nie zmierzono</string>
+    <string name="statistics_empty_body">Włącz stoper albo speedrun nad swoją listą. Tutaj zobaczysz podsumowanie wszystkich zapisanych zakupów.</string>
+    <string name="best_times">Rekordy</string>
+    <string name="best_times_body">Liczą się tylko zakupy z całą listą w koszyku.</string>
+    <string name="favourites">Najczęściej kupowane</string>
+    <string name="times">%d×</string>
+    <string name="all_trips">Wszystkie zakupy</string>
+    <string name="record_left">nie kupiono: %d</string>
+    <string name="record_remove">Usuń zakupy</string>
+    <string name="record_removed">Zakupy usunięte</string>
+</resources>

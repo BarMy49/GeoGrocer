@@ -6,6 +6,8 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.core.Serializer
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
 import androidx.datastore.dataStore
+import io.github.barmy49.geogrocer.core.Run
+import io.github.barmy49.geogrocer.core.RunRecord
 import io.github.barmy49.geogrocer.core.ShoppingItem
 import io.github.barmy49.geogrocer.core.StoreFile
 import kotlinx.serialization.Serializable
@@ -26,6 +28,12 @@ data class AppState(
     /** Which version of the bundled stores is among [stores]. 0 is before there were real ones. */
     val bundledStores: Int = 0,
     val sampleList: Boolean = false,
+    /** The trip being timed. It stays until its [result] is saved, so that the shopper can carry on after all. */
+    val run: Run? = null,
+    /** Set while the victory screen is showing. */
+    val result: RunRecord? = null,
+    /** Every saved trip, oldest first. */
+    val history: List<RunRecord> = emptyList(),
 ) {
     val activeStore: SavedStore? get() = stores.find { it.file.id == activeStoreId } ?: stores.firstOrNull()
 }

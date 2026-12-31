@@ -91,13 +91,26 @@ import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
 
 @Composable
-fun ShoppingScreen(ui: ShoppingUi, viewModel: ShoppingViewModel, snackbar: SnackbarHostState, onStores: () -> Unit, onImport: () -> Unit) {
+fun ShoppingScreen(
+    ui: ShoppingUi,
+    viewModel: ShoppingViewModel,
+    snackbar: SnackbarHostState,
+    onStores: () -> Unit,
+    onImport: () -> Unit,
+    onStatistics: () -> Unit,
+    onSpeedrun: () -> Unit,
+) {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val store = ui.store
     val trip = ui.trip
 
     Scaffold(
-        topBar = { Header(ui, onStores, viewModel::clearBasket, viewModel::clearAll) },
+        topBar = {
+            Column {
+                Header(ui, onStores, onStatistics, viewModel::clearBasket, viewModel::clearAll)
+                RunBar(ui, onTimer = { viewModel.startRun(speedrun = false) }, onSpeedrun = onSpeedrun, onFinish = viewModel::finishRun)
+            }
+        },
         bottomBar = { AddBar(remember(ui) { { text -> ui.sectionOf(text)?.name } }, store != null, viewModel::add) },
         snackbarHost = { SnackbarHost(snackbar) },
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -155,7 +168,7 @@ fun ShoppingScreen(ui: ShoppingUi, viewModel: ShoppingViewModel, snackbar: Snack
 }
 
 @Composable
-private fun Header(ui: ShoppingUi, onStores: () -> Unit, onClearBasket: () -> Unit, onClearAll: () -> Unit) {
+private fun Header(ui: ShoppingUi, onStores: () -> Unit, onStatistics: () -> Unit, onClearBasket: () -> Unit, onClearAll: () -> Unit) {
     var menu by remember { mutableStateOf(false) }
     Surface(color = TagYellow, contentColor = TagInk) {
         Row(
@@ -186,6 +199,13 @@ private fun Header(ui: ShoppingUi, onStores: () -> Unit, onClearBasket: () -> Un
             Box(Modifier.align(Alignment.Top)) {
                 IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
                 DropdownMenu(menu, { menu = false }) {
+                    DropdownMenuItem(
+                        { Text(stringResource(R.string.statistics)) },
+                        {
+                            menu = false
+                            onStatistics()
+                        },
+                    )
                     DropdownMenuItem(
                         { Text(stringResource(R.string.menu_clear_basket)) },
                         {
