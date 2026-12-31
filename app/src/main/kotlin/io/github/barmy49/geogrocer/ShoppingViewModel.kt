@@ -2,6 +2,7 @@ package io.github.barmy49.geogrocer
 
 import android.app.Application
 import android.net.Uri
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.barmy49.geogrocer.core.ItemMatcher
@@ -200,8 +201,12 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun AppState.finished(now: Long): AppState =
-        if (run == null || result != null) this else copy(result = ui.value?.finish(run, now, items.count { !it.ticked }, app.getString(R.string.language_tag).substringBefore('-')))
+    private fun AppState.finished(now: Long): AppState {
+        if (run == null || result != null) return this
+        // Up to Android 12, the application itself does not know about a language chosen in the menu.
+        val language = ContextCompat.getString(app, R.string.language_tag).substringBefore('-')
+        return copy(result = ui.value?.finish(run, now, items.count { !it.ticked }, language))
+    }
 
     fun startRun(speedrun: Boolean) {
         val now = System.currentTimeMillis()

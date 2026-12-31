@@ -8,7 +8,7 @@ import kotlin.test.assertTrue
 
 class RunTest {
     private val start = 1_800_000_000_000L
-    private val store = store("""{ "id": "D", "name": "Dairy", "stocks": ["dairy"] }, { "id": "B", "name": "Bakery", "stocks": ["bakery"] }""", "#D..B#", "@....$")
+    private val store = store("""{ "id": "D", "name": "Dairy", "names": { "pl": "Nabiał" }, "stocks": ["dairy"] }, { "id": "B", "name": "Bakery", "stocks": ["bakery"] }""", "#D..B#", "@....$")
     private val planner = TripPlanner(store)
 
     private fun list(vararg texts: String) = texts.mapIndexed { i, text -> ShoppingItem(i + 1L, text) }
@@ -63,6 +63,7 @@ class RunTest {
         val run = Run(start, true).follow(list, list.tick(2, 4_000).tick(1, 6_000).tick(3, 7_000))
         val record = run.finish(start + 7_000, 0, planner, "en")
         assertEquals(listOf(Split("Bakery", 1, 4_000), Split("Dairy", 2, 7_000)), record.splits)
+        assertEquals("Nabiał", run.finish(start + 7_000, 0, planner, "pl").splits.last().section)
         assertEquals("Test", record.storeName)
         assertEquals(7_000, record.millis)
         // Past the dairy to the bakery, back to the dairy, then to the checkout.

@@ -105,6 +105,25 @@ class VoiceAndLanguageTest {
     }
 
     @Test
+    fun `dictating during a timed trip keeps the count right, also when it is undone`() {
+        waitFor("Start my own list")
+        compose.onNodeWithText("Start my own list").performClick()
+        waitFor("What do you need?")
+        say("Add by voice", "milk and bread")
+        waitFor("2 items")
+        compose.onNodeWithText("Start timer").performClick()
+        waitFor("0 of 2 items")
+        compose.onNodeWithText("milk").performClick()
+        waitFor("1 of 2 items")
+        // Milk is needed again after all.
+        say("Add by voice", "two milk and eggs")
+        waitFor("0 of 3 items")
+        waitFor("Added 2 milk, eggs")
+        compose.onNodeWithText("Undo").performClick()
+        waitFor("1 of 2 items")
+    }
+
+    @Test
     fun `backing out of speech recognition changes nothing`() {
         waitFor("13 items")
         val before = items()
@@ -160,7 +179,7 @@ class VoiceAndLanguageTest {
             """{ "format": "geogrocer-store", "name": "Kiosk", "map": ["#D#", "@.$"],
             "sections": [{ "id": "D", "name": "Nabiał", "names": { "en": "Dairy" }, "stocks": ["dairy"] }] }""",
         )
-        waitFor("Kiosk")
+        waitFor("OK")
         compose.onNodeWithText("OK").performClick()
         waitFor(section)
         waitFor(unplaced)
