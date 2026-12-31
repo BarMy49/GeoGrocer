@@ -43,6 +43,16 @@ See [docs/store-format.md](docs/store-format.md) for the format, and [app/src/ma
 
 Import a store from **Stores → Import store file**, or open the `.json` from a file manager or a chat and choose GeoGrocer. If the file has mistakes, the app lists all of them with their position.
 
+## Installing
+
+Download the APK from the [latest release](https://github.com/BarMy49/GeoGrocer/releases/latest) and open it on a phone with Android 8.0 or later. The phone asks once whether the browser or file manager may install apps.
+
+Every release is signed with the same key, so a newer one installs over the old one and keeps your lists and best times. The SHA-256 fingerprint of its certificate is:
+
+```
+02:49:48:3D:34:42:DF:BD:C2:34:F7:18:DF:8D:6E:6C:65:4C:3F:96:AE:05:94:3A:CB:F7:17:D8:74:EA:35:D4
+```
+
 ## Building
 
 Open the project in Android Studio, or with JDK 17+ and the Android SDK installed:
@@ -52,7 +62,7 @@ Open the project in Android Studio, or with JDK 17+ and the Android SDK installe
 ./gradlew :core:test :app:testDebugUnitTest
 ```
 
-Runs on Android 8.0 and later.
+To make a release, raise `versionCode` and `versionName` in `app/build.gradle.kts` and run `./gradlew :app:assembleRelease`. The signing key is not in the repository. Put a `keystore.properties` with `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in the project folder, otherwise the APK comes out unsigned.
 
 | Where | What |
 | --- | --- |
