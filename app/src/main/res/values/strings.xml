@@ -1,5 +1,11 @@
 <resources>
-    <string name="app_name">GeoGrocer</string>
+    <string name="app_name" translatable="false">GeoGrocer</string>
+
+    <!-- The language of this file: store files are read in it, and dictated items are understood in it. -->
+    <string name="language_tag">en-US</string>
+    <!-- The menu entry that switches to the other language, named in that language. -->
+    <string name="other_language">Polski</string>
+    <string name="other_language_tag">pl</string>
 
     <string name="no_store">No store yet</string>
     <string name="change_store">Change store</string>
@@ -7,6 +13,11 @@
     <string name="back">Back</string>
     <string name="add">Add to list</string>
     <string name="add_hint">Add milk, 6 eggs…</string>
+    <string name="voice">Add by voice</string>
+    <string name="voice_prompt">Say what you need, such as “milk, bread and six eggs”</string>
+    <string name="voice_added">Added %1$s</string>
+    <string name="voice_nothing">No products were heard</string>
+    <string name="voice_unavailable">This phone has no speech recognition. The Google app adds it.</string>
     <string name="add_preview">Goes to %1$s</string>
     <string name="add_preview_unknown">You can choose the section after adding it</string>
     <string name="undo">Undo</string>
@@ -29,10 +40,25 @@
     <string name="shorter">%d m less than in the order you wrote it</string>
     <string name="list_empty">Nothing left to get</string>
 
+    <string-array name="sample_list">
+        <item>Ice cream</item>
+        <item>2x milk</item>
+        <item>Apples</item>
+        <item>Spaghetti</item>
+        <item>Chopped tomatoes 2 cans</item>
+        <item>Washing up liquid</item>
+        <item>Chicken breast 500 g</item>
+        <item>Bread</item>
+        <item>Coffee</item>
+        <item>Red peppers</item>
+        <item>10 eggs</item>
+        <item>Greek yoghurt</item>
+        <item>Onions 1 kg</item>
+    </string-array>
     <string name="sample_note">This is a sample list. Store maps are approximate.</string>
     <string name="sample_clear">Start my own list</string>
     <string name="empty_title">What do you need?</string>
-    <string name="empty_body">Type it below, one item or a whole list at once. It is sorted by the way you walk through %1$s.</string>
+    <string name="empty_body">Type it or say it, one item or a whole list at once. It is sorted by the way you walk through %1$s.</string>
     <string name="empty_no_store">Import a store to have your list sorted by where things are.</string>
     <string name="import_store">Import store file</string>
 
@@ -74,6 +100,34 @@
     <string name="import_failed">This file could not be imported</string>
     <string name="import_unreadable">The file could not be read.</string>
     <string name="import_too_big">The file is larger than 1 MB, so it is not a store file.</string>
+
+    <!-- Mistakes in a store file. "Section %1$s" is followed by its position and name: 2 (Dairy). -->
+    <string name="problem_not_json">This is not valid JSON.</string>
+    <string name="problem_not_json_near">This is not valid JSON. Look around line %1$s.</string>
+    <string name="problem_not_an_object">The file has to be one JSON object: { … }.</string>
+    <string name="problem_wrong_type">One of the values has the wrong type.</string>
+    <string name="problem_wrong_type_at">“%1$s” has the wrong type of value.</string>
+    <string name="problem_unknown_field">“%1$s” is not part of the format, so it was ignored.</string>
+    <string name="problem_not_a_store">This is not a store file: it needs “format”: “%1$s”.</string>
+    <string name="problem_newer_version">This store file was made for a newer version of GeoGrocer. Update the app to import it.</string>
+    <string name="problem_no_name">The store has no “name”.</string>
+    <string name="problem_bad_scale">“metresPerCell” has to be between 0 and 100.</string>
+    <string name="problem_no_sections">The store has no “sections”.</string>
+    <string name="problem_section_without_id">Section %1$s has no “id”.</string>
+    <string name="problem_section_id_repeated">Section %1$s repeats the id “%2$s”.</string>
+    <string name="problem_section_id_reserved">Section %1$s uses “%2$s”, which means something else on the map.</string>
+    <string name="problem_section_id_too_long">Section %1$s needs a one-character id, because that character draws it on the map.</string>
+    <string name="problem_unknown_category">Section %1$s stocks “%2$s”, which is not a known category.</string>
+    <string name="problem_misspelt_category">Section %1$s stocks “%2$s”, which is not a known category. Did you mean “%3$s”?</string>
+    <string name="problem_unknown_product_section">The product “%1$s” points to section “%2$s”, which does not exist.</string>
+    <string name="problem_map_empty">The “map” is empty. Draw it, or leave it out.</string>
+    <string name="problem_map_too_big">The map has %1$s characters. The most is %2$s, so let each one stand for a larger square.</string>
+    <string name="problem_map_unknown_symbol">The map uses “%1$s” (row %2$s, column %3$s), but no section has that id.</string>
+    <string name="problem_map_without_entrance">The map has no entrance. Mark it with “%1$s”.</string>
+    <string name="problem_map_without_checkout">The map has no checkout. Mark it with “%1$s”.</string>
+    <string name="problem_no_way_through">There is no way to walk from the entrance to a checkout.</string>
+    <string name="problem_section_not_on_map">“%1$s” (%2$s) is not on the map.</string>
+    <string name="problem_section_unreachable">“%1$s” (%2$s) cannot be reached from the entrance.</string>
 
     <string name="map_description">Floor plan of %1$s</string>
     <string name="map_route">Route: %1$s</string>

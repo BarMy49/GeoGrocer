@@ -13,6 +13,8 @@ An Android shopping list that sorts itself by where things are in the store. Wri
 ## What it does
 
 - **Knows what things are.** "2x milk", "strawberry yoghurt", "1,5 kg ziemniaków" and "tomatos" all end up in the right section. English and Polish work side by side, offline.
+- **Listens.** Tap the microphone and say the whole list: "two milks bread and six eggs" becomes three items. It uses the phone's own speech recognition, so the app needs no microphone permission.
+- **Speaks English and Polish.** It follows the phone's language, and the menu switches it for this app only. Section names can be translated in the store file.
 - **Finds the shortest route.** Up to 12 sections it is the true optimum, above that very close to it.
 - **Follows you.** Ticking an item off tells the app where you are, and anything you add on the way is sorted from there.
 - **Learns.** If a store keeps something in an odd place, choose the section once. Exporting the store includes what it learned.
@@ -56,6 +58,7 @@ Runs on Android 8.0 and later.
 | --- | --- |
 | `core` | Plain Kotlin, no Android: store files, item recognition, routing |
 | `core/…/Catalog.kt` | The product categories and the words that lead to them |
+| `core/…/SpokenList.kt` | Cuts a dictated list into items |
 | `app` | The Compose app |
 
 The Barlow typeface is used under the [SIL Open Font License](licenses/Barlow-OFL.txt).

@@ -15,7 +15,7 @@ data class Run(val startedAt: Long, val speedrun: Boolean, val picks: Map<Long, 
 
     /**
      * The run after the list changed. Items ticked since [before] were collected, unticked ones were put back.
-     * Clearing the basket changes nothing, and neither does undoing that.
+     * Clearing the basket changes nothing, and neither does undoing that or bringing back an item from before the start.
      */
     fun follow(before: List<ShoppingItem>, after: List<ShoppingItem>): Run {
         val old = before.associateBy { it.id }
@@ -25,7 +25,7 @@ data class Run(val startedAt: Long, val speedrun: Boolean, val picks: Map<Long, 
             val tickedAt = item.tickedAt
             if (tickedAt == null) {
                 picks = picks - item.id
-            } else if (!was.ticked) {
+            } else if (!was.ticked && tickedAt >= startedAt) {
                 picks = picks - item.id + (item.id to Pick(ItemText.parse(item.text).name, elapsed(tickedAt)))
             }
         }
@@ -37,8 +37,9 @@ data class Run(val startedAt: Long, val speedrun: Boolean, val picks: Map<Long, 
      *
      * @param left how many items are still on the list
      * @param planner of the store shopped in, null without a store
+     * @param language to name the sections in
      */
-    fun finish(now: Long, left: Int, planner: TripPlanner?): RunRecord {
+    fun finish(now: Long, left: Int, planner: TripPlanner?, language: String): RunRecord {
         val collected = picks.values.sortedBy { it.at }
         val sections = collected.map { planner?.sectionFor(it.name) }
         return RunRecord(
@@ -47,7 +48,7 @@ data class Run(val startedAt: Long, val speedrun: Boolean, val picks: Map<Long, 
             speedrun = speedrun,
             storeId = planner?.store?.id,
             storeName = planner?.store?.name,
-            picks = collected.zip(sections) { pick, section -> pick.copy(section = section?.name) },
+            picks = collected.zip(sections) { pick, section -> pick.copy(section = section?.nameIn(language)) },
             left = left,
             metres = planner?.metres(sections.mapNotNull { it?.id }),
         )

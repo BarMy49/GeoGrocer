@@ -48,6 +48,7 @@ fun ItemSheet(
         if (text.trim() != item.text) onRename(text)
         onDismiss()
     }
+    val language = shownLanguage()
     ModalBottomSheet(onDismissRequest = close) {
         LazyColumn {
             item {
@@ -94,7 +95,7 @@ fun ItemSheet(
                     ) {
                         RadioButton(section.id == currentSectionId, onClick = null)
                         Text(
-                            section.name,
+                            section.nameIn(language),
                             Modifier
                                 .weight(1f)
                                 .padding(start = 16.dp),

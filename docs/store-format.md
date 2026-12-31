@@ -32,7 +32,7 @@ Add a `map` and the app finds the shortest route for each list. The map is a dra
   "metresPerCell": 1,
   "sections": [
     { "id": "V", "name": "Fruit & vegetables", "stocks": ["produce"] },
-    { "id": "D", "name": "Dairy wall", "stocks": ["milk", "yoghurt", "cheese", "eggs"] },
+    { "id": "D", "name": "Dairy wall", "names": { "pl": "Nabiał" }, "stocks": ["milk", "yoghurt", "cheese", "eggs"] },
     { "id": "P", "name": "Pasta & tins", "aisle": "1", "stocks": ["pasta", "canned"] },
     { "id": "S", "name": "Snacks & drinks", "aisle": "2", "stocks": ["snacks", "drinks"] },
     { "id": "Z", "name": "Freezers", "stocks": ["frozen"] }
@@ -89,6 +89,7 @@ Each section has:
 | --- | --- | --- |
 | `id` | yes | With a map, the one character that draws it. Upper and lower case differ |
 | `name` | no | Shown above the items to collect there |
+| `names` | no | The name in other languages, such as `{ "en": "Dairy" }`. The app shows the one that fits its language (`en` or `pl`) and otherwise `name` |
 | `aisle` | no | Aisle number on the sign |
 | `stocks` | no | Categories from the list below, in the order you pass them |
 

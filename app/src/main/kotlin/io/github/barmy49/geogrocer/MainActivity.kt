@@ -4,16 +4,16 @@ import android.content.Intent
 import android.graphics.Color
 import android.net.Uri
 import android.os.Bundle
-import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
+import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
 import io.github.barmy49.geogrocer.ui.GeoGrocerApp
 import io.github.barmy49.geogrocer.ui.GeoGrocerTheme
 
-class MainActivity : ComponentActivity() {
+class MainActivity : AppCompatActivity() {
     private val viewModel: ShoppingViewModel by viewModels()
 
     override fun onCreate(savedInstanceState: Bundle?) {

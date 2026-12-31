@@ -2,8 +2,10 @@ package io.github.barmy49.geogrocer
 
 import android.app.Application
 import android.net.Uri
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.barmy49.geogrocer.core.ItemMatcher
 import io.github.barmy49.geogrocer.core.ItemText
 import io.github.barmy49.geogrocer.core.Run
 import io.github.barmy49.geogrocer.core.RunRecord
@@ -13,9 +15,11 @@ import io.github.barmy49.geogrocer.core.ShoppingItem
 import io.github.barmy49.geogrocer.core.Store
 import io.github.barmy49.geogrocer.core.StoreFile
 import io.github.barmy49.geogrocer.core.StoreImport
+import io.github.barmy49.geogrocer.core.StoreProblem
 import io.github.barmy49.geogrocer.core.Trip
 import io.github.barmy49.geogrocer.core.TripPlanner
 import io.github.barmy49.geogrocer.core.best
+import io.github.barmy49.geogrocer.core.splitSpoken
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -50,7 +54,7 @@ data class ShoppingUi(
     /** The time to beat in this store with a list of this size. */
     val best: RunRecord? = state.history.best(store?.id, RunSize.of(runItems))
 
-    internal fun finish(run: Run, now: Long, left: Int): RunRecord = run.finish(now, left, planner)
+    internal fun finish(run: Run, now: Long, left: Int, language: String): RunRecord = run.finish(now, left, planner, language)
 
     internal fun next(state: AppState): ShoppingUi {
         val saved = state.activeStore
@@ -65,6 +69,8 @@ data class ShoppingUi(
 
 sealed interface Notice {
     data class ItemsChanged(val message: Int, val argument: String?, val before: List<ShoppingItem>) : Notice
+    /** What was understood from a dictated list. [replaced] are the items that were on the list before under one of the [ids]. */
+    data class ItemsHeard(val texts: List<String>, val ids: Set<Long>, val replaced: List<ShoppingItem>) : Notice
     data class StoreRemoved(val store: SavedStore) : Notice
     data class RunDropped(val message: Int, val run: Run, val result: RunRecord?) : Notice
     data class RecordRemoved(val record: RunRecord) : Notice
@@ -72,8 +78,9 @@ sealed interface Notice {
 }
 
 sealed interface ImportReport {
-    data class Done(val store: Store, val replaced: Boolean, val warnings: List<String>) : ImportReport
-    data class Failed(val errors: List<String>) : ImportReport
+    data class Done(val store: Store, val replaced: Boolean, val warnings: List<StoreProblem>) : ImportReport
+    data class Failed(val errors: List<StoreProblem>) : ImportReport
+    data class Unreadable(val message: Int) : ImportReport
 }
 
 class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
@@ -102,7 +109,7 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun AppState.welcome(): AppState {
         if (welcomed) return this
-        val items = SAMPLE_LIST.mapIndexed { index, text -> ShoppingItem(index + 1L, text) }
+        val items = app.resources.getStringArray(R.array.sample_list).mapIndexed { index, text -> ShoppingItem(index + 1L, text) }
         return copy(items = items, nextItemId = items.size + 1L, welcomed = true, sampleList = true)
     }
 
@@ -129,29 +136,59 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
 
     private fun updateItems(change: (List<ShoppingItem>) -> List<ShoppingItem>) = update { it.copy(items = change(it.items)) }
 
-    /** Adds one item or a whole pasted list. Something already on the list is not added twice. */
+    /** Adds one item or a whole pasted list. */
     fun add(text: String) {
         val entries = ItemText.splitList(text).ifEmpty { listOf(text.trim()).filter { it.isNotEmpty() } }
-        val duplicates = mutableListOf<String>()
         viewModelScope.launch {
-            data.updateData { state ->
-                duplicates.clear()
-                val items = state.items.toMutableList()
-                var id = state.nextItemId
-                for (entry in entries) {
-                    val new = ItemText.parse(entry)
-                    val index = items.indexOfFirst { ItemText.parse(it.text).name.equals(new.name, ignoreCase = true) }
-                    when {
-                        index < 0 -> items += ShoppingItem(id++, entry)
-                        // Needed again, or needed in a new quantity.
-                        items[index].ticked || new.quantity != null -> items[index] = ShoppingItem(items[index].id, entry)
-                        else -> duplicates += new.name
-                    }
-                }
-                state.copy(items = items, nextItemId = id, run = state.run?.follow(state.items, items))
-            }
-            duplicates.firstOrNull()?.let { noticeChannel.send(Notice.Message(R.string.already_listed, it)) }
+            putOnList(entries).duplicates.firstOrNull()?.let { noticeChannel.send(Notice.Message(R.string.already_listed, it)) }
         }
+    }
+
+    /** Adds a dictated list and says what was understood, so that a mistake can be undone. */
+    fun addSpoken(text: String, language: String) {
+        viewModelScope.launch {
+            val entries = withContext(Dispatchers.Default) {
+                val store = ui.value?.state?.activeStore
+                ItemMatcher(store?.run { file.products + corrections }.orEmpty()).splitSpoken(text, language)
+            }
+            val change = putOnList(entries)
+            noticeChannel.send(
+                when {
+                    change.added.isNotEmpty() -> Notice.ItemsHeard(change.added.map { it.text }, change.added.map { it.id }.toSet(), change.replaced)
+                    change.duplicates.isNotEmpty() -> Notice.Message(R.string.already_listed, change.duplicates.joinToString())
+                    else -> Notice.Message(R.string.voice_nothing)
+                },
+            )
+        }
+    }
+
+    fun voiceUnavailable() {
+        noticeChannel.trySend(Notice.Message(R.string.voice_unavailable))
+    }
+
+    private class ListChange(val added: List<ShoppingItem>, val replaced: List<ShoppingItem>, val duplicates: List<String>)
+
+    /** Something already on the list is not added twice. */
+    private suspend fun putOnList(entries: List<String>): ListChange {
+        lateinit var change: ListChange
+        data.updateData { state ->
+            val items = state.items.toMutableList()
+            val duplicates = mutableListOf<String>()
+            var id = state.nextItemId
+            for (entry in entries) {
+                val new = ItemText.parse(entry)
+                val index = items.indexOfFirst { ItemText.parse(it.text).name.equals(new.name, ignoreCase = true) }
+                when {
+                    index < 0 -> items += ShoppingItem(id++, entry)
+                    // Needed again, or needed in a new quantity.
+                    items[index].ticked || new.quantity != null -> items[index] = ShoppingItem(items[index].id, entry)
+                    else -> duplicates += new.name
+                }
+            }
+            change = ListChange(items - state.items.toSet(), state.items - items.toSet(), duplicates)
+            state.copy(items = items, nextItemId = id, run = state.run?.follow(state.items, items))
+        }
+        return change
     }
 
     fun setTicked(id: Long, ticked: Boolean) {
@@ -164,8 +201,12 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
         }
     }
 
-    private fun AppState.finished(now: Long): AppState =
-        if (run == null || result != null) this else copy(result = ui.value?.finish(run, now, items.count { !it.ticked }))
+    private fun AppState.finished(now: Long): AppState {
+        if (run == null || result != null) return this
+        // Up to Android 12, the application itself does not know about a language chosen in the menu.
+        val language = ContextCompat.getString(app, R.string.language_tag).substringBefore('-')
+        return copy(result = ui.value?.finish(run, now, items.count { !it.ticked }, language))
+    }
 
     fun startRun(speedrun: Boolean) {
         val now = System.currentTimeMillis()
@@ -233,6 +274,11 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
                 val now = state.items.associateBy { it.id }
                 state.copy(items = (notice.before.map { now[it.id] ?: it } + state.items).distinctBy { it.id })
             }
+            is Notice.ItemsHeard -> {
+                val replaced = notice.replaced.associateBy { it.id }
+                val items = state.items.mapNotNull { if (it.id in notice.ids) replaced[it.id] else it }
+                state.copy(items = items, run = state.run?.follow(state.items, items))
+            }
             is Notice.StoreRemoved -> state.copy(stores = state.stores + notice.store, activeStoreId = notice.store.file.id)
             is Notice.RunDropped -> if (state.run == null) state.copy(run = notice.run, result = notice.result) else state
             is Notice.RecordRemoved -> state.copy(history = (state.history + notice.record).sortedBy { it.startedAt })
@@ -268,8 +314,8 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
             } catch (_: SecurityException) {
                 null
             }
-        } ?: return ImportReport.Failed(listOf(app.getString(R.string.import_unreadable)))
-        if (bytes.size > MAX_FILE_BYTES) return ImportReport.Failed(listOf(app.getString(R.string.import_too_big)))
+        } ?: return ImportReport.Unreadable(R.string.import_unreadable)
+        if (bytes.size > MAX_FILE_BYTES) return ImportReport.Unreadable(R.string.import_too_big)
 
         return when (val result = withContext(Dispatchers.Default) { StoreFile.read(bytes.decodeToString()) }) {
             is StoreImport.Rejected -> ImportReport.Failed(result.errors)
@@ -309,14 +355,10 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
         val BUNDLED = listOf("biedronka-bialystok-trawiasta", "auchan-bialystok-hetmanska", "lidl-bialystok-poleska")
 
         /** Raise this whenever a bundled store changes, so that installed apps read the files again. */
-        const val BUNDLED_VERSION = 1
+        const val BUNDLED_VERSION = 2
 
         /** Stores that earlier versions came with. */
         val RETIRED = setOf("example-supermarket", "example-discounter", "example-corner-shop")
-        val SAMPLE_LIST = listOf(
-            "Ice cream", "2x milk", "Apples", "Spaghetti", "Chopped tomatoes 2 cans", "Washing up liquid", "Chicken breast 500 g",
-            "Bread", "Coffee", "Red peppers", "10 eggs", "Greek yoghurt", "Onions 1 kg",
-        )
     }
 }
 

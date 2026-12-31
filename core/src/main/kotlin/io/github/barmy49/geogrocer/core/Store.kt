@@ -21,4 +21,7 @@ class Store internal constructor(
             ?: sections.find { section -> section.stocks.any { categoryId in Catalog.lineage(it) } }
 }
 
-data class Section(val id: String, val name: String, val aisle: String?, val stocks: List<String>)
+data class Section(val id: String, val name: String, val aisle: String?, val stocks: List<String>, private val names: Map<String, String> = emptyMap()) {
+    /** The name in a language such as "pl", if the store file has it. */
+    fun nameIn(language: String): String = names[language] ?: name
+}
