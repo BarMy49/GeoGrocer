@@ -58,7 +58,7 @@
     <string name="sample_note">This is a sample list. Store maps are approximate.</string>
     <string name="sample_clear">Start my own list</string>
     <string name="empty_title">What do you need?</string>
-    <string name="empty_body">Type it below, one item or a whole list at once. It is sorted by the way you walk through %1$s.</string>
+    <string name="empty_body">Type it or say it, one item or a whole list at once. It is sorted by the way you walk through %1$s.</string>
     <string name="empty_no_store">Import a store to have your list sorted by where things are.</string>
     <string name="import_store">Import store file</string>
 

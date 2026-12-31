@@ -60,7 +60,7 @@
     <string name="sample_note">To przykładowa lista. Plany sklepów są przybliżone.</string>
     <string name="sample_clear">Zacznij własną listę</string>
     <string name="empty_title">Czego potrzebujesz?</string>
-    <string name="empty_body">Wpisz to poniżej, pojedynczo albo całą listę naraz. Produkty ułożą się według drogi przez sklep %1$s.</string>
+    <string name="empty_body">Wpisz to albo powiedz, pojedynczo lub całą listę naraz. Produkty ułożą się według drogi przez sklep %1$s.</string>
     <string name="empty_no_store">Zaimportuj sklep, a lista ułoży się według miejsc, w których leżą produkty.</string>
     <string name="import_store">Importuj plik sklepu</string>
 
