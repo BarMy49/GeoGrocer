@@ -15,6 +15,9 @@ An Android shopping list that sorts itself by where things are in the store. Wri
 - **Follows you.** Ticking an item off tells the app where you are, and anything you add on the way is sorted from there.
 - **Learns.** If a store keeps something in an odd place, choose the section once. Exporting the store includes what it learned.
 - **Leaves frozen food for last**, if you ask it to.
+- **Times your trip.** The timer stops by itself with the last item, and a summary shows how long every stop took.
+- **Races you.** In a speedrun you compete with your best time, which runs along as a ghost. Best times are kept for each store and list size, because three items are always faster than thirty.
+- **Keeps statistics**: trips, items, time, distance, best times and what you buy most often.
 
 ## Stores are JSON files
 

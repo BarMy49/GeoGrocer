@@ -31,6 +31,7 @@ import io.github.barmy49.geogrocer.ImportReport
 import io.github.barmy49.geogrocer.Notice
 import io.github.barmy49.geogrocer.R
 import io.github.barmy49.geogrocer.ShoppingViewModel
+import io.github.barmy49.geogrocer.core.best
 
 // Many file managers do not know .json and call it plain text or unknown bytes.
 private val storeFileTypes = arrayOf("application/json", "text/*", "application/octet-stream")
@@ -40,6 +41,8 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
     val shown by viewModel.ui.collectAsStateWithLifecycle()
     val reports by viewModel.importReports.collectAsStateWithLifecycle()
     var showStores by rememberSaveable { mutableStateOf(false) }
+    var showStatistics by rememberSaveable { mutableStateOf(false) }
+    var countdown by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
 
@@ -50,6 +53,8 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
             val (text, undoable) = when (notice) {
                 is Notice.ItemsChanged -> resources.getString(notice.message, notice.argument) to true
                 is Notice.StoreRemoved -> resources.getString(R.string.store_removed, notice.store.file.name) to true
+                is Notice.RunDropped -> resources.getString(notice.message) to true
+                is Notice.RecordRemoved -> resources.getString(R.string.record_removed) to true
                 is Notice.Message -> resources.getString(notice.message, notice.argument) to false
             }
             val result = snackbar.showSnackbar(text, if (undoable) resources.getString(R.string.undo) else null, duration = SnackbarDuration.Short)
@@ -62,7 +67,30 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
 
     Surface(color = MaterialTheme.colorScheme.background) {
         val ui = shown ?: return@Surface
-        if (showStores) {
+        val result = ui.state.result
+        if (result != null) {
+            BackHandler(onBack = viewModel::saveResult)
+            VictoryScreen(
+                result,
+                previousBest = ui.state.history.best(result.storeId, result.size),
+                onSave = viewModel::saveResult,
+                onResume = viewModel::resumeRun,
+                onDiscard = viewModel::discardResult,
+            )
+        } else if (countdown) {
+            BackHandler { countdown = false }
+            Countdown(
+                ui,
+                onGo = {
+                    countdown = false
+                    viewModel.startRun(speedrun = true)
+                },
+                onCancel = { countdown = false },
+            )
+        } else if (showStatistics) {
+            BackHandler { showStatistics = false }
+            StatisticsScreen(ui.state.history, snackbar, onBack = { showStatistics = false }, onRemove = viewModel::removeRecord)
+        } else if (showStores) {
             BackHandler { showStores = false }
             StoresScreen(
                 stores = ui.state.stores,
@@ -78,7 +106,15 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
                 onRemove = viewModel::removeStore,
             )
         } else {
-            ShoppingScreen(ui, viewModel, snackbar, onStores = { showStores = true }, onImport = import)
+            ShoppingScreen(
+                ui,
+                viewModel,
+                snackbar,
+                onStores = { showStores = true },
+                onImport = import,
+                onStatistics = { showStatistics = true },
+                onSpeedrun = { countdown = true },
+            )
         }
     }
 

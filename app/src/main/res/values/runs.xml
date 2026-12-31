@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Timer, speedrun mode, victory screen and statistics -->
+<resources>
+    <string name="run_timer">Start timer</string>
+    <string name="run_speedrun">Speedrun</string>
+    <string name="run_finish">Finish</string>
+    <plurals name="run_progress">
+        <item quantity="one">%1$d of %2$d item</item>
+        <item quantity="other">%1$d of %2$d items</item>
+    </plurals>
+    <string name="run_best">Best %1$s</string>
+    <string name="run_no_best">No best time yet</string>
+    <string name="run_ahead">%1$s ahead of your best time</string>
+    <string name="run_behind">%1$s behind your best time</string>
+    <string name="run_stopped">Timer stopped with nothing in the basket</string>
+    <string name="run_discarded">Result not saved</string>
+
+    <string name="size_small">1–5\u00A0items</string>
+    <string name="size_medium">6–15\u00A0items</string>
+    <string name="size_large">over 15\u00A0items</string>
+    <string name="size_in_store">%1$s, %2$s</string>
+
+    <string name="countdown_target">Time to beat</string>
+    <string name="countdown_first">No best time yet for a list this long. Set one!</string>
+    <string name="cancel">Cancel</string>
+
+    <string name="victory_best">New best time!</string>
+    <string name="victory_first">First time set!</string>
+    <string name="victory_complete">All in the basket!</string>
+    <string name="victory_partial">Shopping finished</string>
+    <string name="victory_beaten">%1$s faster than your old best of %2$s</string>
+    <string name="victory_missed">%1$s behind your best of %2$s</string>
+    <string name="victory_first_body">This is now the time to beat.</string>
+    <plurals name="victory_left">
+        <item quantity="one">%d item is still on the list, so this does not count as a best time.</item>
+        <item quantity="other">%d items are still on the list, so this does not count as a best time.</item>
+    </plurals>
+    <string name="victory_new">New</string>
+    <string name="victory_save">Save result</string>
+    <string name="victory_resume">Keep shopping</string>
+    <string name="victory_discard">Don’t save</string>
+
+    <string name="figure_items">Items</string>
+    <string name="figure_stops">Stops</string>
+    <string name="figure_walked">Walked</string>
+    <string name="figure_per_item">Per item</string>
+    <string name="figure_best">Best time</string>
+    <string name="figure_trips">Trips</string>
+    <string name="figure_total">Time in stores</string>
+    <string name="metres_short">%d m</string>
+    <string name="kilometres">%s km</string>
+    <string name="minutes">%d min</string>
+    <string name="hours_minutes">%1$d h %2$d min</string>
+
+    <string name="splits">Stop by stop</string>
+    <string name="split_elsewhere">Somewhere else</string>
+
+    <string name="statistics">Statistics</string>
+    <string name="statistics_empty_title">Nothing timed yet</string>
+    <string name="statistics_empty_body">Start the timer or a speedrun above your list. Every trip you save is added up here.</string>
+    <string name="best_times">Best times</string>
+    <string name="best_times_body">Only trips with the whole list in the basket count.</string>
+    <string name="favourites">Bought most often</string>
+    <string name="times">%d×</string>
+    <string name="all_trips">All trips</string>
+    <string name="record_left">%d left on the list</string>
+    <string name="record_remove">Remove trip</string>
+    <string name="record_removed">Trip removed</string>
+</resources>
