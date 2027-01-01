@@ -15,14 +15,15 @@ internal fun fold(text: String): String =
 
 private const val POLISH_LETTERS = "ąćęłńóśźż"
 
-/** "milk for coffee" is milk: whatever follows one of these only describes the product. */
-internal val prepositions = setOf("with", "in", "for", "from", "without", "no", "z", "ze", "w", "we", "do", "na", "dla", "bez", "od", "po")
+/** "milk for coffee" is milk: whatever follows one of these only describes the product. "Smak" is for "chipsy o smaku papryki". */
+internal val prepositions = setOf("with", "in", "for", "from", "without", "no", "z", "ze", "w", "we", "do", "na", "dla", "bez", "od", "po", "smak", "smaku")
 private val fillers = setOf("of", "and", "the", "a", "an", "some", "i", "oraz")
 
 /** One word of an item, with the forms it can be recognised by. */
 internal class Token(val raw: String, val polish: Boolean, val afterPreposition: Boolean) {
     val en = stemEnglish(raw)
     val pl = stemPolish(raw)
+    val forms get() = setOf(raw, en, pl)
 }
 
 internal fun tokenize(text: String): List<Token> {

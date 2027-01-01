@@ -10,6 +10,8 @@ package io.github.barmy49.geogrocer.core
  * endings, accents and typos, so one form is enough unless the stem itself changes. A leading "="
  * matches that exact form only ("=peppers" are vegetables, "pepper" is a spice).
  *
+ * This is what comes first. What it does not have, such as brands, is looked up in [ProductNames].
+ *
  * An [ingredient] loses to any other product named in the same item, so "strawberry yoghurt" is
  * yoghurt and "zupa pomidorowa" is soup.
  */
@@ -32,16 +34,16 @@ object Catalog {
         Category(
             "fruit", "produce", "Fruit", "Owoce",
             "fruit, apple, banana, orange, lemon, lime, pear, grape, grapefruit, strawberry, raspberry, blueberry, blackberry, cranberry, cherry, plum, peach, nectarine, apricot, melon, watermelon, pineapple, mango, kiwi, avocado, pomegranate, fig, papaya, passion fruit, clementine, mandarin, tangerine, satsuma, berry, rhubarb, coconut, currant",
-            "owoc, jabłko, banan, pomarańcza, cytryna, limonka, gruszka, winogrono, grejpfrut, truskawka, malina, borówka, jagoda, jeżyna, żurawina, wiśnia, czereśnia, śliwka, brzoskwinia, nektarynka, morela, arbuz, ananas, awokado, granat, figa, klementynka, mandarynka, rabarbar, kokos, porzeczka, agrest",
+            "owoc, jabłko, banan, pomarańcza, cytryna, limonka, gruszka, winogrono, grejpfrut, truskawka, malina, borówka, jagoda, jeżyna, żurawina, wiśnia, czereśnia, śliwka, brzoskwinia, nektarynka, morela, arbuz, ananas, awokado, granat, figa, klementynka, mandarynka, rabarbar, kokos, porzeczka, agrest, marakuja, liczi, pomelo, pitaja, kaki, melon, kiwi, mango",
             ingredient = true,
         ),
         Category(
             "vegetables", "produce", "Vegetables", "Warzywa",
             "vegetable, veg, veggies, tomato, cherry tomato, potato, spud, onion, shallot, spring onion, garlic, carrot, cucumber, =peppers, bell pepper, red pepper, green pepper, yellow pepper, chilli, chili pepper, jalapeno, broccoli, cauliflower, cabbage, kale, sprout, courgette, zucchini, aubergine, eggplant, mushroom, celery, celeriac, leek, beetroot, beet, radish, turnip, parsnip, swede, pumpkin, squash, sweet potato, asparagus, green beans, pea, corn on the cob, fennel, ginger, artichoke, okra, pak choi, bok choy",
-            "warzywo, włoszczyzna, czerwona papryka, czerwona cebula, pomidor, pomidorki, ziemniak, kartofel, kartofli, cebula, cebulka, szalotka, szczypiorek, czosnek, czosnku, marchew, marchewka, marchwi, ogórek, papryka, papryczka, brokuł, kalafior, kapusta, jarmuż, brukselka, cukinia, bakłażan, pieczarka, grzyb, boczniak, kurka, seler, por, burak, rzodkiewka, rzepa, korzeń pietruszki, dynia, batat, szparag, fasolka szparagowa, bób, imbir, karczoch",
+            "warzywo, włoszczyzna, czerwona papryka, czerwona cebula, pomidor, pomidorki, ziemniak, kartofel, kartofli, cebula, cebulka, szalotka, szczypiorek, czosnek, czosnku, marchew, marchewka, marchwi, ogórek, papryka, papryczka, brokuł, kalafior, kapusta, jarmuż, brukselka, cukinia, bakłażan, pieczarka, grzyb, boczniak, kurka, seler, por, burak, rzodkiewka, rzepa, korzeń pietruszki, dynia, batat, szparag, fasolka szparagowa, bób, imbir, karczoch, botwinka, fenkuł, koper włoski, kalarepa, pasternak, kiełki, rzeżucha",
             ingredient = true,
         ),
-        Category("salad", "vegetables", "Salad leaves", "Sałaty", "salad, lettuce, rocket, arugula, spinach, iceberg, romaine, watercress, coleslaw", "sałata, sałatka, rukola, szpinak, roszponka, surówka", ingredient = true),
+        Category("salad", "vegetables", "Salad leaves", "Sałaty", "salad, lettuce, rocket, arugula, spinach, iceberg, romaine, watercress, coleslaw", "sałata, sałatka, rukola, szpinak, roszponka, surówka, mieszanka sałat", ingredient = true),
         Category("herbs", "produce", "Fresh herbs", "Świeże zioła", "herb, basil, parsley, coriander, cilantro, mint, dill, chives, rosemary, thyme", "zioła, bazylia, pietruszka, natka, natka pietruszki, kolendra, mięta, koperek, koper, rozmaryn, tymianek", ingredient = true),
         Category("flowers", null, "Flowers & plants", "Kwiaty i rośliny", "flower, bouquet, tulip, houseplant, potting soil", "kwiaty, kwiatek, bukiet, tulipan, doniczka, ziemia do kwiatów"),
 
@@ -49,13 +51,13 @@ object Catalog {
         Category(
             "bread", "bakery", "Bread & rolls", "Chleb i bułki",
             "bread, loaf, loaves, toast, bread roll, garlic bread, banana bread, sourdough, baguette, roll, bun, bagel, pitta, pita, naan, ciabatta, focaccia, english muffin, crumpet",
-            "chleb, chlebek, bułka, bułeczka, bagietka, kajzerka, grahamka, rogal, tost, bajgiel, chałka",
+            "chleb, chlebek, bułka, bułeczka, bagietka, kajzerka, grahamka, rogal, tost, bajgiel, chałka, pumpernikiel, lawasz, sucharki",
         ),
         Category("tortillas", "bread", "Wraps & tortillas", "Tortille", "tortilla, wrap, taco", "tortilla"),
         Category(
             "pastries", "bakery", "Cakes & pastries", "Ciasta i drożdżówki",
             "pastry, croissant, cake, muffin, doughnut, donut, cupcake, brownie, danish, pain au chocolat, pie, cheesecake, swiss roll, cinnamon bun, scone, pancake",
-            "ciasto, drożdżówka, pączek, babeczka, tort, sernik, szarlotka, makowiec, rogalik, naleśnik, eklerka",
+            "ciasto, drożdżówka, pączek, babeczka, tort, sernik, szarlotka, makowiec, rogalik, naleśnik, eklerka, brioszka, faworki, strucla, babka",
         ),
 
         Category("dairy", null, "Dairy", "Nabiał", "dairy", "nabiał"),
@@ -63,15 +65,15 @@ object Catalog {
         Category("plant-milk", "milk", "Plant milk", "Napoje roślinne", "oat milk, almond milk, soy milk, soya milk, rice milk, oat drink, plant milk", "mleko owsiane, mleko migdałowe, mleko sojowe, mleko ryżowe, mleko roślinne, napój owsiany, napój migdałowy, napój sojowy"),
         Category("yoghurt", "dairy", "Yoghurt", "Jogurty i kefiry", "yoghurt, yogurt, vanilla yoghurt, yogourt, skyr, kefir, fromage frais", "jogurt, kefir, skyr, zsiadłe mleko"),
         Category("butter", "dairy", "Butter & margarine", "Masło i margaryna", "butter, margarine, ghee", "masło, margaryna, smalec"),
-        Category("cream", "dairy", "Cream & desserts", "Śmietana i desery", "cream, creme fraiche, custard, pudding, dessert", "śmietana, śmietanka, kwaśna śmietana, budyń, deser, serek homogenizowany"),
+        Category("cream", "dairy", "Cream & desserts", "Śmietana i desery", "cream, creme fraiche, custard, pudding, dessert", "śmietana, śmietanka, kwaśna śmietana, budyń, deser, serek homogenizowany, panna cotta"),
         Category(
             "cheese", "dairy", "Cheese", "Sery",
             "cheese, cheddar, mozzarella, parmesan, feta, brie, camembert, gouda, edam, halloumi, ricotta, mascarpone, cream cheese, gorgonzola, emmental, gruyere",
-            "ser, serek, żółty ser, biały ser, twaróg, twarogu, twarożek, parmezan, oscypek, kaszkawał",
+            "ser, serek, żółty ser, biały ser, twaróg, twarogu, twarożek, parmezan, oscypek, kaszkawał, bryndza, serek wiejski",
         ),
         Category("eggs", "dairy", "Eggs", "Jajka", "egg", "jajko, jajo"),
 
-        Category("meat", null, "Meat", "Mięso", "meat, steak, lamb, veal, duck, turkey, venison, rib, burger, beefburger, meatball, kebab", "mięso, stek, jagnięcina, cielęcina, kaczka, indyk, żeberka, burger, klopsik, wątróbka", ingredient = true),
+        Category("meat", null, "Meat", "Mięso", "meat, steak, lamb, veal, duck, turkey, venison, rib, burger, beefburger, meatball, kebab", "mięso, stek, jagnięcina, cielęcina, kaczka, indyk, żeberka, burger, klopsik, wątróbka, golonka, flaki, ozorki, podroby, królik", ingredient = true),
         Category("poultry", "meat", "Poultry", "Drób", "chicken, poultry, turkey breast, turkey mince, drumstick", "kurczak, drób, filet z kurczaka, pierś z kurczaka, udko, uda, skrzydełka, filet z indyka, pierś z indyka", ingredient = true),
         Category("beef", "meat", "Beef", "Wołowina", "beef, sirloin, ribeye, brisket", "wołowina, rostbef, antrykot, gulasz, polędwica wołowa", ingredient = true),
         Category("pork", "meat", "Pork", "Wieprzowina", "pork, tenderloin", "wieprzowina, schab, karkówka, łopatka, polędwiczka", ingredient = true),
@@ -79,13 +81,13 @@ object Catalog {
         Category(
             "deli", null, "Deli & cold cuts", "Wędliny",
             "deli, ham, salami, bacon, sausage, chorizo, prosciutto, pepperoni, cold cuts, pate, hot dog, frankfurter, pancetta, pastrami, sliced turkey",
-            "wędlina, szynka, salami, boczek, kiełbasa, kiełbaska, parówka, kabanos, pasztet, kaszanka, polędwica sopocka, baleron, frankfurterka, mortadela, salceson",
+            "wędlina, szynka, salami, boczek, kiełbasa, kiełbaska, parówka, kabanos, pasztet, kaszanka, polędwica sopocka, baleron, frankfurterka, mortadela, salceson, mielonka, metka, wątrobianka, pasztetowa, kindziuk, schab pieczony",
         ),
-        Category("ready-meals", null, "Chilled ready meals", "Dania gotowe", "ready meal, sandwich, hummus, houmous, guacamole, tzatziki, sushi, fresh pasta, fresh soup, tofu, tempeh, falafel, pizza dough, puff pastry", "danie gotowe, dania gotowe, kanapka, hummus, sushi, tofu, tempeh, falafel, pierogi, gnocchi, kopytka, uszka, ciasto francuskie, ciasto na pizzę, sałatka jarzynowa"),
-        Category("fish", null, "Fish & seafood", "Ryby i owoce morza", "fish, salmon, cod, haddock, trout, mackerel, sea bass, prawn, shrimp, mussel, squid, crab, seafood, herring, fresh tuna, tuna steak, =sole", "ryba, łosoś, łososia, dorsz, pstrąg, makrela, krewetka, małże, śledź, śledzia, owoce morza, karp, halibut, mintaj", ingredient = true),
+        Category("ready-meals", null, "Chilled ready meals", "Dania gotowe", "ready meal, sandwich, hummus, houmous, guacamole, tzatziki, sushi, fresh pasta, fresh soup, tofu, tempeh, falafel, pizza dough, puff pastry", "danie gotowe, dania gotowe, kanapka, hummus, sushi, tofu, tempeh, falafel, pierogi, gnocchi, kopytka, uszka, ciasto francuskie, ciasto na pizzę, sałatka jarzynowa, pasta jajeczna, pasta warzywna, sałatka grecka, zapiekanka makaronowa, krokiety"),
+        Category("fish", null, "Fish & seafood", "Ryby i owoce morza", "fish, salmon, cod, haddock, trout, mackerel, sea bass, prawn, shrimp, mussel, squid, crab, seafood, herring, fresh tuna, tuna steak, =sole", "ryba, łosoś, łososia, dorsz, pstrąg, makrela, krewetka, małże, śledź, śledzia, owoce morza, karp, halibut, mintaj, dorada, matias, matjas, tilapia, sandacz, szczupak, flądra, węgorz, kalmary, ośmiornica, paluszki krabowe, stek z tuńczyka, stek z łososia, tatar z łososia", ingredient = true),
 
         Category("frozen", null, "Frozen food", "Mrożonki", "frozen", "mrożonka, mrożone, mrożony"),
-        Category("frozen-vegetables", "frozen", "Frozen fruit & veg", "Mrożone owoce i warzywa", "frozen vegetables, frozen peas, frozen spinach, frozen berries, frozen fruit, frozen corn, petits pois", "mrożone warzywa, mrożony groszek, mrożony szpinak, mrożone owoce, mrożone truskawki, warzywa na patelnię"),
+        Category("frozen-vegetables", "frozen", "Frozen fruit & veg", "Mrożone owoce i warzywa", "frozen vegetables, frozen peas, frozen spinach, frozen berries, frozen fruit, frozen corn, petits pois", "mrożone warzywa, mrożony groszek, mrożony szpinak, mrożone owoce, mrożone truskawki, warzywa na patelnię, bukiet warzyw, mieszanka chińska"),
         Category("frozen-meals", "frozen", "Frozen pizza & meals", "Mrożona pizza i dania", "pizza, fish finger, nuggets, oven chips, fries, frozen chips, hash brown, frozen fish", "pizza, paluszki rybne, nuggetsy, frytki, mrożona ryba, zapiekanka"),
         Category("ice-cream", "frozen", "Ice cream & ice", "Lody i lód", "ice cream, ice lolly, vanilla ice cream, ice lollies, popsicle, sorbet, gelato, ice cube, =ice", "lody, lód, sorbet, kostki lodu"),
 
@@ -101,7 +103,7 @@ object Catalog {
         Category(
             "sauces", "pantry", "Sauces & condiments", "Sosy i dodatki",
             "sauce, ketchup, mayonnaise, mayo, mustard, pesto, tabasco, sriracha, dressing, salad dressing, salsa, gravy, curry paste, horseradish, dip, tahini",
-            "sos, ketchup, majonez, musztarda, pesto, chrzan, dressing, ćwikła, pasta curry, tahini",
+            "sos, ketchup, majonez, musztarda, pesto, chrzan, dressing, ćwikła, pasta curry, tahini, ajwar",
         ),
         Category(
             "spices", "pantry", "Herbs & spices", "Przyprawy",
@@ -112,7 +114,7 @@ object Catalog {
         Category(
             "canned", "pantry", "Tins & jars", "Konserwy i słoiki",
             "canned, tinned, tuna, chopped tomatoes, tomato paste, tomato puree, passata, bean, butter beans, chickpea, sweetcorn, corn, olive, pickle, gherkin, sauerkraut, coconut milk, coconut cream, sardine, anchovy, caper, sun dried tomatoes, soup, chicken noodle soup, broth",
-            "konserwa, tuńczyk, pomidory w puszce, pomidory krojone, koncentrat, koncentrat pomidorowy, przecier, passata, fasola, ciecierzyca, groszek, kukurydza, oliwki, ogórki konserwowe, ogórki kiszone, kapusta kiszona, mleko kokosowe, sardynki, kapary, suszone pomidory, zupa, barszcz, zupa krem, żurek, gołąbki, papryka konserwowa",
+            "konserwa, tuńczyk, ananas w puszce, brzoskwinie w puszce, pomidory w puszce, pomidory krojone, koncentrat, koncentrat pomidorowy, przecier, passata, fasola, fasolka, fasolka po bretońsku, ciecierzyca, groszek, kukurydza, oliwki, ogórki konserwowe, ogórki kiszone, kapusta kiszona, mleko kokosowe, sardynki, kapary, suszone pomidory, zupa, barszcz, zupa krem, żurek, gołąbki, papryka konserwowa",
         ),
         Category("cereal", "pantry", "Breakfast cereal", "Płatki śniadaniowe", "cereal, oat, oatmeal, porridge, muesli, granola, cornflakes, corn flakes, bran flakes, cereal bar", "płatki, musli, granola, owsianka, otręby"),
         Category("spreads", "pantry", "Jam, honey & spreads", "Dżemy, miód i kremy", "jam, honey, marmalade, peanut butter, almond butter, nutella, chocolate spread, syrup, marmite", "dżem, miód, miodu, powidła, konfitura, marmolada, masło orzechowe, nutella, krem czekoladowy, krem orzechowy, syrop"),
@@ -130,12 +132,12 @@ object Catalog {
 
         Category("drinks", null, "Drinks", "Napoje", "drink, beverage", "napój, napoje"),
         Category("water", "drinks", "Water", "Woda", "water", "woda"),
-        Category("juice", "drinks", "Juice", "Soki", "juice, tomato juice, carrot juice, smoothie, cordial, nectar", "sok, nektar, smoothie, kompot, syrop malinowy"),
+        Category("juice", "drinks", "Juice", "Soki", "juice, tomato juice, carrot juice, smoothie, cordial, nectar", "sok, nektar, smoothie, kompot, syrop malinowy, mus owocowy"),
         Category("soft-drinks", "drinks", "Soft drinks", "Napoje gazowane", "soda, cola, coke, pepsi, lemonade, fanta, sprite, energy drink, red bull, iced tea, ice tea, ginger ale, ginger beer, tonic, tonic water, fizzy drink, soft drink, kombucha", "cola, pepsi, lemoniada, oranżada, fanta, sprite, energetyk, napój gazowany, napój energetyczny, mrożona herbata, tonik"),
-        Category("coffee", "drinks", "Coffee", "Kawa", "coffee, coffee beans, espresso, decaf", "kawa, kapsułki do kawy, kawa mielona, filtry do kawy, mrożona kawa"),
-        Category("tea", "drinks", "Tea & hot chocolate", "Herbata i gorąca czekolada", "tea, camomile, chamomile, hot chocolate, earl grey", "herbata, herbatka, zielona herbata, czarna herbata, rumianek, melisa, gorąca czekolada"),
+        Category("coffee", "drinks", "Coffee", "Kawa", "coffee, coffee beans, espresso, decaf", "kawa, kapsułki do kawy, kapsułki do ekspresu, kawa mielona, filtry do kawy, mrożona kawa"),
+        Category("tea", "drinks", "Tea & hot chocolate", "Herbata i gorąca czekolada", "tea, camomile, chamomile, hot chocolate, earl grey", "herbata, herbatka, zielona herbata, czarna herbata, rumianek, melisa, gorąca czekolada, pokrzywa, rooibos, yerba mate"),
         Category("beer", "drinks", "Beer & cider", "Piwo i cydr", "beer, lager, =ale, ipa, cider, stout", "piwo, cydr, radler"),
-        Category("wine", "drinks", "Wine", "Wino", "wine, prosecco, champagne", "wino, prosecco, szampan, czerwone wino, białe wino, różowe wino"),
+        Category("wine", "drinks", "Wine", "Wino", "wine, prosecco, champagne", "wino, prosecco, szampan, czerwone wino, białe wino, różowe wino, chardonnay, merlot, cabernet, riesling"),
         Category("spirits", "drinks", "Spirits", "Mocne alkohole", "vodka, whisky, whiskey, gin, rum, tequila, brandy, liqueur, =spirits, alcohol", "wódka, whisky, gin, rum, likier, nalewka, alkohol, brandy, koniak"),
 
         Category("household", null, "Household", "Dom i chemia", "household", "chemia"),
@@ -145,11 +147,11 @@ object Catalog {
             "płyn do naczyń, płyn do mycia naczyń, płyn do mycia okien, domestos, tabletki do zmywarki, kapsułki do zmywarki, sól do zmywarki, wybielacz, płyn do podłóg, płyn do szyb, gąbka, worki na śmieci, ścierka, odkamieniacz, rękawiczki, mop, kostka do wc, odświeżacz",
         ),
         Category("laundry", "household", "Laundry", "Pranie", "detergent, laundry detergent, washing powder, laundry, fabric softener, softener, washing liquid, stain remover", "proszek do prania, płyn do prania, kapsułki do prania, płyn do płukania, odplamiacz"),
-        Category("paper", "household", "Paper goods", "Artykuły papierowe", "toilet paper, toilet roll, loo roll, kitchen roll, kitchen paper, paper towel, tissue, napkin, serviette", "papier toaletowy, ręcznik papierowy, chusteczki, serwetki"),
+        Category("paper", "household", "Paper goods", "Artykuły papierowe", "toilet paper, toilet roll, loo roll, kitchen roll, kitchen paper, paper towel, tissue, napkin, serviette", "papier toaletowy, ręcznik papierowy, chusteczki, serwetki, ręcznik kuchenny, ręczniki kuchenne"),
         Category(
             "kitchenware", "household", "Kitchen & home", "Kuchnia i dom",
             "foil, cling film, plastic wrap, baking paper, parchment paper, greaseproof paper, freezer bags, sandwich bags, candle, battery, batteries, light bulb, lightbulb, matches, lighter, paper plates, straws, charcoal",
-            "folia, papier do pieczenia, woreczki śniadaniowe, świeczka, świeca, bateria, żarówka, zapałki, zapalniczka, talerzyki papierowe, węgiel drzewny, znicz",
+            "folia, papier do pieczenia, woreczki śniadaniowe, świeczka, świeca, bateria, żarówka, zapałki, zapalniczka, talerzyki papierowe, węgiel drzewny, znicz, słomki, wykałaczki, papier śniadaniowy, talerze, sztućce, garnek, patelnia",
         ),
 
         Category(

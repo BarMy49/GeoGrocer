@@ -8,8 +8,13 @@ class ItemMatcherTest {
     private val matcher = ItemMatcher()
 
     @Test
-    fun `recognises everyday items`() {
-        val misses = EverydayItems.byCategory.flatMap { (category, items) ->
+    fun `recognises everyday items`() = assertRecognised(EverydayItems.byCategory)
+
+    @Test
+    fun `recognises brands and less common products`() = assertRecognised(BrandedItems.byCategory)
+
+    private fun assertRecognised(byCategory: Map<String, List<String>>) {
+        val misses = byCategory.flatMap { (category, items) ->
             items.mapNotNull { item ->
                 val found = matcher.match(item)?.categoryId
                 if (found == category) null else "$item: expected $category, found $found"
@@ -20,7 +25,11 @@ class ItemMatcherTest {
 
     @Test
     fun `leaves unknown things unrecognised instead of guessing`() {
-        for (item in listOf("xyzzy", "drill bits", "śrubokręt", "2", "")) assertNull(matcher.match(item), item)
+        val unknown = listOf(
+            "xyzzy", "drill bits", "śrubokręt", "2", "", "gwoździe", "długopis", "zeszyt", "ładowarka", "skarpetki", "karta podarunkowa",
+            "prezent dla mamy", "coś na obiad", "screws", "umbrella", "charger",
+        )
+        for (item in unknown) assertNull(matcher.match(item), item)
     }
 
     @Test
@@ -42,5 +51,12 @@ class ItemMatcherTest {
             }
         }
         assertEquals(emptyList(), wrong)
+    }
+
+    @Test
+    fun `every form of a word begins with the letters it is looked up by`() {
+        val names = ProductNames::class.java.getResourceAsStream(ProductNames.FILE)!!.bufferedReader().readLines().filter { !it.startsWith("#") }
+        val words = (names + Catalog.categories.flatMap { listOf(it.en, it.pl) }).flatMap(::tokenize)
+        assertEquals(emptyList(), words.filter { word -> word.forms.any { EntryIndex.beginning(it) != EntryIndex.beginning(word.raw) } }.map { it.raw })
     }
 }

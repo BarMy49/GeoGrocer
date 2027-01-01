@@ -2,9 +2,10 @@ package io.github.barmy49.geogrocer.core
 
 /** What people write on shopping lists, by the category it belongs in. */
 internal object EverydayItems {
-    val byCategory: Map<String, List<String>> by lazy {
-        LISTED.trim().lines().associate { line -> line.trim().split(": ", limit = 2).let { (category, items) -> category to items.split(", ") } }
-    }
+    val byCategory: Map<String, List<String>> by lazy { parse(LISTED) }
+
+    fun parse(listed: String): Map<String, List<String>> =
+        listed.trim().lines().associate { line -> line.trim().split(": ", limit = 2).let { (category, items) -> category to items.split(", ") } }
 
     private const val LISTED = """
         fruit: apples, 4 kiwis, 6 bananas, lemons, strawberries, jabłka, 1 kg jabłek, bananów, cytryny, pomarańcze, truskawek

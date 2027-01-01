@@ -1,0 +1,80 @@
+# Which category of the app an Open Food Facts category belongs in.
+#
+# app category: Open Food Facts category tags. A tag also covers everything below it in the Open Food
+# Facts taxonomy, unless something nearer has a line of its own. "-" is for groups that say too little
+# about the shelf, such as "plant-based foods".
+#
+# A product in several categories goes to the one that comes first in this order.
+
+order: ice-cream, frozen-meals, frozen-vegetables, frozen, baby, medicine, cleaning, laundry, paper, kitchenware, household, personal-care, pet, pasta, spreads, sweets, nuts, canned, spices, sauces, coffee, water, soft-drinks, tea, juice, beer, wine, spirits, yoghurt, cheese, plant-milk, cream, butter, oil, baking, rice, cereal, crisps, biscuits, tortillas, deli, fish, ready-meals, pastries, bread, mince, poultry, beef, pork, eggs, milk, herbs, salad, vegetables, fruit, produce, meat, dairy, bakery, snacks, pantry, drinks
+
+-: plant-based-foods-and-beverages, plant-based-foods, plant-based-beverages, fermented-foods, fermented-drinks, desserts, breakfasts, meta-category, farming-products, dried-products, dried-products-to-be-rehydrated, dried-plant-based-foods, cereals-and-potatoes, cereals-and-their-products, fruits-and-vegetables-based-foods, vegetable-based-foods-and-beverages, fruit-based-foods-and-beverages, spreads, plant-based-spreads, salted-spreads, legumes-and-their-products, tomatoes-and-their-products, potatoes-and-their-products, fresh-foods, fresh-plant-based-foods, fats, meat-alternatives, vegan-products, vegetarian-products, dairy-substitutes, festive-foods, christmas-foods-and-drinks, easter-food, specific-products, products-for-specific-diets, products-without-gluten, pasteurised-products, breaded-products, culinary-plants, aromatic-plants, herbs, sweetened-beverages, unsweetened-beverages, artificially-sweetened-beverages, diet-beverages, beverage-preparations, instant-beverages, capsules, non-food-products, incorrect-product-type, fish-and-meat-and-eggs, chips-and-fries, appetizers, cocoa-and-its-products, bodybuilding-supplements, alcoholic-beverages, non-alcoholic-beverages, hot-beverages, bee-products, corns-and-their-products, prepared-vegetables, processed-vegetables, vegetables-based-foods, seeds, coconuts-and-their-products, sunflower-seeds-and-their-products, pumpkin-and-squash-plant-products, olive-tree-products, dried-meals, foie-gras, non-dairy-fermented-foods, stuffed-pastas, condiment-pastes
+
+fruit: fruits, fresh-fruits, fruit-based-foods
+vegetables: vegetables, fresh-vegetables, mushrooms-and-their-products, sprouts, potatoes, mixed-vegetables
+salad: salads, lettuces, spinachs, leaf-vegetables, coleslaws
+herbs: fresh-herbs, fresh-basil, fresh-parsley
+
+bread: breads, toasts, flatbreads, rusks, special-breads, bread-rolls
+tortillas: wheat-flatbreads, wraps, tortillas, wheat-tortillas, corn-tortillas
+pastries: cakes, pastries, sweet-pastries-and-pies, viennoiseries, pies, sweet-pies, mochi, crepes-and-pancakes, doughnuts, pizzas-pies-and-quiches
+
+dairy: dairies, fermented-milk-products
+milk: milks-liquid-and-powder, milks, condensed-milks, dairy-drinks, flavoured-milks, buttermilks
+plant-milk: milk-substitutes, plant-based-milk-alternatives, cereal-based-drinks, legume-based-drinks, nut-based-drinks, coconut-based-drinks
+yoghurt: yogurts, skyrs, kefir, soured-milks, fermented-milk-drinks, yogurt-drinks, fermented-dairy-desserts, plain-fermented-dairy-desserts, fermented-dairy-desserts-with-fruits, non-dairy-yogurts, fromages-blancs-petit-suisses-and-skyr
+butter: butters, margarines, lards, spreadable-fats, animal-fats, dairy-spreads, milkfat
+cream: creams, fermented-creams, sour-creams, smetana, dairy-desserts, puddings, rice-puddings, non-dairy-desserts, plant-based-creams, whipped-creams, chocolate-desserts, pl:serek-homogenizowany
+cheese: cheeses, quarks, cottage-cheeses, cheese-preparations, processed-cheeses, cheese-substitutes, cheese-spreads, cream-cheeses, fresh-cheeses
+eggs: eggs, eggs-and-their-products
+
+meat: meats, meats-and-their-products, offals, meat-preparations, tripe-dishes
+poultry: poultries, chickens, turkeys, chicken-and-its-products, turkey-and-its-products, chicken-preparations, ducks
+beef: beef, beef-and-its-products, veal-meat
+pork: pork, pork-and-its-products
+mince: ground-meats, ground-meat-preparations, ground-beef-meats
+deli: prepared-meats, sausages, hams, cured-sausages, fr:charcuteries-diverses, pate, prepared-poultry-meats, prepared-chicken-meats, prepared-turkey-meats, prepared-pork-meats, poultry-sausages, chicken-sausages, polish-meat-products, bacon, raw-cured-meats, cooked-charcuterie, fr:boudins
+ready-meals: meals, sandwiches, hummus, prepared-salads, sushi-and-maki, dumplings, pierogi, gnocchi, xx:tofu, meat-analogues, vegetarian-patties, vegetarian-balls, tempeh, vegan-vegetable-spreads, plant-based-pates, pastas-and-dumplings, pasta-dishes, tortellini, ravioli, guacamole, legume-dishes, pizza-dough, puff-pastry-sheets, doughs, pie-dough, kopytka
+fish: fishes-and-their-products, fishes, seafood, smoked-fishes, fish-preparations, surimi, fish-eggs, fish-fillets, fish-analogues, herring, canned-herrings
+
+frozen: frozen-foods
+frozen-vegetables: frozen-plant-based-foods, frozen-vegetables, frozen-fruits, frozen-mixed-vegetables
+frozen-meals: pizzas, frozen-pizzas-and-pies, frozen-ready-made-meals, frozen-fried-potatoes, fries, frozen-seafood, frozen-fishes, poultry-nuggets, breaded-fish, fish-sticks, frozen-meats
+ice-cream: ice-creams-and-sorbets, frozen-desserts, ice-creams
+
+pasta: pastas, noodles, instant-noodles, instant-noodle-soups, dry-pastas
+rice: cereal-grains, rices, groats, cereal-semolinas, bulgur, quinoa, lentils, buckwheat, couscous, millet
+baking: flours, sweeteners, sugars, sugar-substitutes, bread-crumbs, dessert-mixes, cocoa-powders, cooking-helpers, food-additives, milk-powders, starches, yeast, baking-powders, cake-mixes, baking-decorations, vanilla, gelatins, candied-fruits, whole-milk-powders, coconut-flakes, dried-coconut, fr:levures, marzipan, pl:kisiel, pl:budyń
+oil: vegetable-oils, vegetable-fats, vinegars
+sauces: condiments, sauces, ketchup, mustards, mayonnaises, pestos, soy-sauces, dips, grated-horseradish, tomato-sauces, seaweeds-and-their-products, tahini
+spices: spices, herbs-and-spices, mixtures-of-herbs-and-spices, salts, broths, bouillon-cubes, dehydrated-broths, dried-herbs, peppers, spice-blends
+canned: canned-foods, canned-plant-based-foods, canned-vegetables, canned-fruits, canned-legumes, canned-cereals, canned-fishes, canned-seafood, canned-meats, canned-meals, canned-soups, canned-tomatoes, canned-tomato-products, pickles, plant-based-pickles, pickled-vegetables, olives, concentrated-tomato-products, tomato-pastes, strained-tomatoes, tomato-purees, sauerkrauts, fruits-in-syrup, coconut-milks-and-creams, dried-tomatoes, soups, vegetable-soups, dehydrated-soups, legume-soups, legumes, legume-seeds, pulses, pl:fasolka-po-bretońsku, stuffed-cabbage, fermented-vegetables, capers, bean-dishes, canned-corn, canned-sweet-corn, canned-peas, tunas, sardines
+cereal: breakfast-cereals, mueslis, porridge, cereal-flakes, flakes, rolled-flakes, extruded-cereals, brans, cereal-bars, cereal-brans
+spreads: jams, honeys, sweet-spreads, fr:pates-a-tartiner, peanut-butters, legume-butters, nut-butters, oilseed-purees, syrups, simple-syrups, fruit-and-vegetable-preserves, fruit-preserves, chocolate-spreads, hazelnut-spreads, marmalades
+
+snacks: snacks, sweet-snacks
+crisps: crisps, salty-snacks, crackers-appetizers, popcorn, corn-chips, puffed-cereal-cakes, puffed-salty-snacks, crispbreads, breadsticks, pretzels, salty-snacks-made-from-potato, potato-crisps
+nuts: nuts-and-their-products, nuts, dried-fruits, salted-nuts, peanuts, sunflower-seeds, pumpkin-seeds, cucurbitacea-seeds, flax-seeds, chia-seeds, sesame-seeds, poppy-seeds, dates, dates-and-their-products, raisins
+sweets: confectioneries, chocolates, candies, chocolate-candies, bars, chewing-gums, candy-chocolate-bars, protein-bars, energy-bars, nut-confectioneries, chewing-gum
+biscuits: biscuits-and-cakes, biscuits, biscuits-and-crackers, wafers, gingerbreads, jaffa-cakes, waffles, pl:Biszkopty
+
+drinks: beverages, beverages-and-beverages-preparations
+water: waters, spring-waters, mineral-waters, carbonated-waters, flavored-waters
+juice: juices-and-nectars, fruit-juices, fruit-based-beverages, vegetable-juices, vegetable-based-beverages, smoothies, fruit-nectars, flavoured-syrups, sweet-mousses, fruit-mousses, fruits-puree-without-sugar-added, compotes, pl:mus, pl:Mus
+soft-drinks: soft-drinks, carbonated-drinks, sodas, colas, energy-drinks, functional-drinks, iced-teas, tea-based-beverages, fruit-soft-drinks, lemonades, aloe-vera-drinks, kombuchas, kvass
+coffee: coffees, coffee-drinks, instant-coffees, coffee-capsules, coffee-beans, coffee-substitutes
+tea: teas, herbal-teas, tea-leaves, tea-bags, instant-chocolate-powders, cocoa-and-chocolate-powders
+beer: beers, non-alcoholic-beers, ciders
+wine: wines, sparkling-wines, vermouths, meads
+spirits: distilled-beverages, hard-liquors, liqueurs, eaux-de-vie
+
+household: household-supplies, household-chemicals
+cleaning: household-cleaning-supplies, household-cleaning-products, detergents, dish-detergent-soap, liquid-detergent, cleaning-equipment-and-supplies, cleaning-and-janitorial-supplies, cleaning-and-disinfecting-solutions, garbage-bags, dishwasher-cleaners, dishwasher-tablets, sponges-scouring-pads, home-fragrances, fr:hand-dishwashing-detergents, fr:liquide-vaisselle, fr:hard-surface-cleaning-products
+laundry: laundry-supplies, laundry-detergents, laundry-detergent, fabric-softeners-dryer-sheets, fr:laundry-detergents
+paper: household-paper-products, toilet-papers, fr:tissue-paper-and-tissue-products, paper-products
+kitchenware: batteries, candles, tableware, kitchen-dining
+
+personal-care: open-beauty-facts, hygiene, cosmetic-products, hair, face, body, makeup, suncare, perfumes, health-beauty, personal-care, oral-care, toothbrushes, toothpastes, feminine-sanitary-supplies, menstrual-products, shampoos, soaps, showers-and-baths, health-care, accessories, incontinence-aids
+medicine: medicine-drugs, medicine, vitamins-supplements, dietary-supplements, paracetamol, cough-cold-remedies, throat-lozenges
+baby: baby-foods, baby-milks, diapers, diapering, baby-wipes, baby-toddler
+pet: open-pet-food-facts, pet-food, dog-and-cat-food, dog-food, cat-food, pet-supplies, animals-pet-supplies, pet-litter, bird-food

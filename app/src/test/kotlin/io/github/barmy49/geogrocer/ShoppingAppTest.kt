@@ -109,6 +109,20 @@ class ShoppingAppTest {
     }
 
     @Test
+    fun `brands go to the shelf of what they are`() {
+        startOwnList()
+        add("Tyskie, Łaciate 3,2%, Ptasie mleczko, Domestos")
+        waitForRoute("1 Dairy & eggs, 2 Sweets & biscuits, 3 Beer, wine & spirits, 4 Cleaning & paper")
+    }
+
+    @Test
+    fun `the source of the product names is credited`() {
+        waitFor("Biedronka Trawiasta")
+        compose.onNodeWithText("Biedronka Trawiasta").performClick()
+        waitFor("Open Food Facts")
+    }
+
+    @Test
     fun `ticking an item moves on to the next stop and it can be unticked again`() {
         startOwnList()
         add("beer, carrots")
