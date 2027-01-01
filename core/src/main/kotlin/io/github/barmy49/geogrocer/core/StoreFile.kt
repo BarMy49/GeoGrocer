@@ -33,7 +33,10 @@ data class StoreFile(
         /** The name in other languages, by language code: "en" to "Dairy". */
         val names: Map<String, String> = emptyMap(),
         val stocks: List<String> = emptyList(),
-    )
+    ) {
+        /** What the app shows in a language such as "pl". */
+        fun nameIn(language: String): String = names[language] ?: name ?: id.orEmpty()
+    }
 
     /** Checks a store that was already parsed, such as one saved by the app. */
     fun check(): StoreImport = StoreValidator(this).validate(emptyList())

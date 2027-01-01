@@ -61,7 +61,7 @@
     <string name="sample_clear">Zacznij własną listę</string>
     <string name="empty_title">Czego potrzebujesz?</string>
     <string name="empty_body">Wpisz to albo powiedz, pojedynczo lub całą listę naraz. Produkty ułożą się według drogi przez sklep %1$s.</string>
-    <string name="empty_no_store">Zaimportuj sklep, a lista ułoży się według miejsc, w których leżą produkty.</string>
+    <string name="empty_no_store">Utwórz lub zaimportuj sklep, a lista ułoży się według miejsc, w których leżą produkty.</string>
     <string name="import_store">Importuj plik sklepu</string>
 
     <string name="aisle">Alejka %1$s</string>
@@ -87,7 +87,7 @@
     <string name="item_remove">Usuń z listy</string>
 
     <string name="stores">Sklepy</string>
-    <string name="stores_help">Sklep to plik .json. Aby zrobić własny, zapisz jeden z tych sklepów z jego menu i zmień go.</string>
+    <string name="stores_help">Każdy z tych sklepów możesz edytować. Zapisz sklep jako plik .json, aby go udostępnić albo mieć kopię.</string>
     <string name="credit"><![CDATA[Produkty i marki są rozpoznawane dzięki danym z <a href="https://world.openfoodfacts.org">Open Food Facts</a>, udostępnianym na licencji <a href="https://opendatacommons.org/licenses/odbl/1.0/">Open Database License</a>.]]></string>
     <string name="with_plan">z planem sklepu</string>
     <string name="without_plan">bez planu sklepu</string>
@@ -96,6 +96,73 @@
     <string name="store_removed">Usunięto: %1$s</string>
     <string name="store_saved">Zapisano: %1$s</string>
     <string name="store_save_failed">Nie udało się zapisać pliku</string>
+
+    <string name="store_create">Utwórz sklep</string>
+    <string name="store_edit">Edytuj</string>
+    <string name="store_copy">Utwórz kopię</string>
+    <string name="store_copy_name">%1$s (kopia)</string>
+    <string name="save">Zapisz</string>
+
+    <string name="editor_new">Nowy sklep</string>
+    <string name="editor_change">Edytuj sklep</string>
+    <string name="editor_name">Nazwa sklepu</string>
+    <string name="editor_address">Adres (opcjonalnie)</string>
+    <string name="editor_sections">Działy</string>
+    <string name="editor_sections_empty">Wpisz nazwę na dole, np. Nabiał albo Piwa, a aplikacja uzupełni, co tam jest. Możesz też dotknąć tego, co jest w sklepie:</string>
+    <string name="editor_sections_order">W kolejności, w jakiej je mijasz. Przeciągnij dział, aby go przenieść.</string>
+    <string name="editor_missing">Tego jeszcze nie ma w sklepie</string>
+    <string name="editor_missing_body">Dotknij, aby dodać taki dział.</string>
+    <string name="editor_unfinished">Czegoś jeszcze brakuje</string>
+    <string name="editor_leave">Zapisać zmiany?</string>
+    <string name="editor_discard">Nie zapisuj</string>
+
+    <string name="section_hint">Dodaj dział, np. Nabiał…</string>
+    <string name="section_add">Dodaj dział</string>
+    <string name="section_preview">W środku: %1$s</string>
+    <string name="section_preview_unknown">Zawartość wybierzesz po dodaniu</string>
+    <string name="section_nothing">Nic jeszcze nie wybrano</string>
+    <string name="section_change">Zmień</string>
+    <string name="section_up">Przesuń w górę</string>
+    <string name="section_down">Przesuń w dół</string>
+    <string name="section_name">Nazwa działu</string>
+    <string name="section_aisle">Nr alejki</string>
+    <string name="section_contents">Co tu jest</string>
+    <string name="section_contents_body">Aplikacja uzupełnia to na podstawie nazwy. Zmień, jeśli w tym sklepie jest inaczej.</string>
+    <string name="section_product">Pojedynczy produkt, np. hummus</string>
+    <string name="section_product_add">Dodaj produkt</string>
+    <string name="section_categories">Wszystkie kategorie</string>
+    <string name="section_also">%1$s: także w dziale %2$s</string>
+    <string name="section_take_out">Usuń z działu</string>
+    <string name="section_remove">Usuń dział</string>
+    <string name="section_unfold">Pokaż części: %1$s</string>
+    <string name="section_fold">Ukryj części: %1$s</string>
+
+    <string name="plan">Plan sklepu</string>
+    <string name="plan_none">Bez planu lista ma kolejność działów. Z planem aplikacja znajduje najkrótszą drogę przez sklep.</string>
+    <string name="plan_draw">Narysuj plan sklepu</string>
+    <string name="plan_change">Zmień plan</string>
+    <string name="plan_scale">Bok jednej kratki w metrach (opcjonalnie)</string>
+    <string name="plan_scale_body">Dzięki temu aplikacja pokazuje długość trasy.</string>
+    <string name="plan_hint_move">Przeciągnij każdą półkę na jej miejsce. Upuść ją na inną, aby zamienić je miejscami. Dwoma palcami przybliżysz plan.</string>
+    <string name="plan_hint_section">Dotknij planu albo przeciągnij po nim tam, gdzie jest „%1$s”.</string>
+    <string name="plan_hint_draw">Dotknij planu albo przeciągnij po nim, aby rysować.</string>
+    <string name="plan_sketch">Zacznij od nowa na podstawie działów</string>
+    <string name="plan_remove">Usuń plan</string>
+    <string name="plan_move">Przesuń</string>
+    <string name="plan_floor">Podłoga</string>
+    <string name="plan_wall">Ściana</string>
+    <string name="plan_unplaced">%1$s (brak na planie)</string>
+    <string name="plan_width">Szerokość</string>
+    <string name="plan_height">Długość</string>
+    <string name="plan_less">%1$s: o jeden mniej</string>
+    <string name="plan_more">%1$s: o jeden więcej</string>
+
+    <string name="todo_name">Nadaj sklepowi nazwę.</string>
+    <string name="todo_sections">Dodaj przynajmniej jeden dział.</string>
+    <string name="todo_entrance">Na planie brakuje wejścia.</string>
+    <string name="todo_checkout">Na planie brakuje kasy.</string>
+    <string name="todo_place">Brak na planie: %1$s.</string>
+    <string name="todo_reach">Nie da się dojść do: %1$s.</string>
 
     <string name="import_done">Sklep %1$s jest gotowy</string>
     <string name="import_updated">Sklep %1$s jest zaktualizowany</string>

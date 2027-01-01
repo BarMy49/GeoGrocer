@@ -26,6 +26,14 @@ class Category internal constructor(
 ) {
     /** What to call it in a language such as "pl". English unless there is something better. */
     fun labelIn(language: String): String = if (language == "pl") labelPl else labelEn
+
+    /** A few things that belong here, for someone who wonders what the label means. */
+    fun examplesIn(language: String): List<String> {
+        // Other forms of the same word, or of the label, would be no help.
+        fun start(word: String) = fold(word).take(4)
+        val label = labelIn(language).split(' ').map(::start).toSet()
+        return (if (language == "pl") pl else en).split(", ").map { it.removePrefix("=") }.distinctBy(::start).filter { start(it) !in label }.take(4)
+    }
 }
 
 object Catalog {
@@ -166,11 +174,15 @@ object Catalog {
     )
 
     private val byId = categories.associateBy { it.id }
+    private val byParent = categories.groupBy { it.parent }
 
     operator fun get(id: String): Category? = byId[id]
 
     /** The category followed by its ancestors: plant-milk, milk, dairy. */
     fun lineage(id: String): List<String> = generateSequence(byId[id]) { byId[it.parent] }.map { it.id }.toList()
+
+    /** The categories directly below one, or the widest ones for null. */
+    fun children(id: String?): List<Category> = byParent[id].orEmpty()
 
     fun isFrozen(id: String): Boolean = "frozen" in lineage(id)
 }

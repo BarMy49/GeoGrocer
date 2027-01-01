@@ -2,6 +2,8 @@
 
 A store is one `.json` file. It says which products each section stocks and, if you draw it, where the sections are. GeoGrocer works out the shortest walk from that.
 
+You don't have to write one by hand: the app can create and change stores under **Stores**, and save them in this format. This page is for those who would rather use a text editor, or want to know what is in the file.
+
 ## The quickest store
 
 List the sections in the order you walk past them. That is all it takes: the shopping list follows the same order.

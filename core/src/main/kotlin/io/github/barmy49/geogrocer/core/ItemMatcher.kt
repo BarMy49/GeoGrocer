@@ -154,6 +154,26 @@ class ItemMatcher internal constructor(products: Map<String, String>, names: Lis
             return hits.filter { a -> hits.none { b -> b.start <= a.start && a.end <= b.end && b.entry.tokens.size > a.entry.tokens.size } }
         }
 
+        /** What a sign says when all of [tokens] are one entry, such as "Health & beauty". Null if they are not. */
+        fun signReading(tokens: List<Token>, signs: EntryIndex): List<String>? =
+            longestHits(tokens, listOf(signs, catalogueIndex)).filter { it.end - it.start == tokens.size }.ifEmpty { return null }.let(::read)
+
+        /** Every category named in [tokens], in order. A sign can name several things, while an item is only one. */
+        fun everyCategory(tokens: List<Token>, signs: EntryIndex): List<String> {
+            val hits = longestHits(tokens, listOf(signs, catalogueIndex))
+            val direct = hits.filter { !it.afterPreposition }.ifEmpty { hits }
+            val frozen = direct.filter { it.entry.categoryId?.let(Catalog::isFrozen) ?: false }
+            val named = frozen.ifEmpty { direct.filter { it.entry.strength == Strength.PRODUCT } }.ifEmpty { direct }
+            return named.groupBy { it.start to it.end }.toList().sortedBy { it.first.first }.flatMap { read(it.second) }
+        }
+
+        /** The categories of [hits] on the same words. Signs have no language and can stand for several categories. */
+        private fun read(hits: List<Hit>): List<String> {
+            val signs = hits.filter { it.entry.language == null }
+            val best = (signs.ifEmpty { hits }).let { all -> all.filter { it.exactness == all.maxOf(Hit::exactness) } }
+            return (if (signs.isEmpty()) best.take(1) else best).mapNotNull { it.entry.categoryId }.distinct()
+        }
+
         private fun bestHit(tokens: List<Token>, names: List<EntryIndex>): Hit? {
             val longest = longestHits(tokens, names)
             // "beef steak" is beef, not just meat: drop hits that only name a wider category.

@@ -37,7 +37,7 @@ internal class StoreValidator(private val file: StoreFile) {
             when {
                 id == null -> errors += StoreProblem(Kind.SECTION_WITHOUT_ID, where)
                 !seen.add(id) -> errors += StoreProblem(Kind.SECTION_ID_REPEATED, where, id)
-                file.map != null && id in RESERVED -> errors += StoreProblem(Kind.SECTION_ID_RESERVED, where, id)
+                file.map != null && id in PlanDrawing.RESERVED -> errors += StoreProblem(Kind.SECTION_ID_RESERVED, where, id)
                 file.map != null && id.codePointCount(0, id.length) != 1 -> errors += StoreProblem(Kind.SECTION_ID_TOO_LONG, where)
             }
             for (category in entry.stocks.filter { Catalog[it] == null }) {
@@ -63,14 +63,14 @@ internal class StoreValidator(private val file: StoreFile) {
     }
 
     private fun checkMap(rows: List<String>, sections: List<Section>): FloorPlan? {
-        val symbols = rows.map { row -> row.codePoints().toArray().map { String(Character.toChars(it)) } }
+        val symbols = PlanDrawing.symbols(rows)
         val width = symbols.maxOfOrNull { it.size } ?: 0
         if (width == 0) {
             errors += StoreProblem(Kind.MAP_EMPTY)
             return null
         }
-        if (width.toLong() * rows.size > MAX_CELLS) {
-            errors += StoreProblem(Kind.MAP_TOO_BIG, width.toLong() * rows.size, MAX_CELLS)
+        if (width.toLong() * rows.size > PlanDrawing.MAX_CELLS) {
+            errors += StoreProblem(Kind.MAP_TOO_BIG, width.toLong() * rows.size, PlanDrawing.MAX_CELLS)
             return null
         }
         val ids = sections.map { it.id }.toSet()
@@ -78,10 +78,10 @@ internal class StoreValidator(private val file: StoreFile) {
         val cells = Array(width * rows.size) { i ->
             val (y, x) = i / width to i % width
             when (val symbol = symbols[y].getOrElse(x) { " " }) {
-                FLOOR -> FloorPlan.Cell.Floor
-                WALL, " " -> FloorPlan.Cell.Wall
-                ENTRANCE -> FloorPlan.Cell.Entrance
-                CHECKOUT -> FloorPlan.Cell.Checkout
+                PlanDrawing.FLOOR -> FloorPlan.Cell.Floor
+                PlanDrawing.WALL, " " -> FloorPlan.Cell.Wall
+                PlanDrawing.ENTRANCE -> FloorPlan.Cell.Entrance
+                PlanDrawing.CHECKOUT -> FloorPlan.Cell.Checkout
                 in ids -> FloorPlan.Cell.Shelf(symbol)
                 else -> FloorPlan.Cell.Wall.also { unknown.getOrPut(symbol) { StoreProblem(Kind.MAP_UNKNOWN_SYMBOL, symbol, y + 1, x + 1) } }
             }
@@ -89,8 +89,8 @@ internal class StoreValidator(private val file: StoreFile) {
         errors += unknown.values
 
         val floor = FloorPlan(width, rows.size, file.metresPerCell, cells)
-        if (floor.entrances.isEmpty()) errors += StoreProblem(Kind.MAP_WITHOUT_ENTRANCE, ENTRANCE)
-        if (floor.checkouts.isEmpty()) errors += StoreProblem(Kind.MAP_WITHOUT_CHECKOUT, CHECKOUT)
+        if (floor.entrances.isEmpty()) errors += StoreProblem(Kind.MAP_WITHOUT_ENTRANCE, PlanDrawing.ENTRANCE)
+        if (floor.checkouts.isEmpty()) errors += StoreProblem(Kind.MAP_WITHOUT_CHECKOUT, PlanDrawing.CHECKOUT)
         if (errors.isNotEmpty()) return null
 
         if (floor.entrances.any { from -> floor.checkouts.none { floor.distances(from)[it] != FloorPlan.UNREACHABLE } }) {
@@ -113,14 +113,5 @@ internal class StoreValidator(private val file: StoreFile) {
         return file.products.filter { (product, sectionId) ->
             (sectionId in ids).also { if (!it) warnings += StoreProblem(Kind.UNKNOWN_PRODUCT_SECTION, product, sectionId) }
         }
-    }
-
-    private companion object {
-        const val FLOOR = "."
-        const val WALL = "#"
-        const val ENTRANCE = "@"
-        const val CHECKOUT = "$"
-        const val MAX_CELLS = 20_000L
-        val RESERVED = setOf(FLOOR, WALL, ENTRANCE, CHECKOUT, " ")
     }
 }

@@ -41,6 +41,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -65,6 +66,7 @@ import androidx.compose.ui.input.key.isShiftPressed
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -99,6 +101,7 @@ fun ShoppingScreen(
     viewModel: ShoppingViewModel,
     snackbar: SnackbarHostState,
     onStores: () -> Unit,
+    onCreateStore: () -> Unit,
     onImport: () -> Unit,
     onStatistics: () -> Unit,
     onSettings: () -> Unit,
@@ -119,7 +122,19 @@ fun ShoppingScreen(
             }
         },
         bottomBar = {
-            AddBar(remember(ui, language) { { text -> ui.sectionOf(text)?.nameIn(language) } }, store != null, viewModel::add) {
+            val resources = LocalResources.current
+            val preview = remember(ui, resources, language) {
+                { text: String ->
+                    val section = ui.sectionOf(text)?.nameIn(language)
+                    when {
+                        store == null || ItemText.splitList(text).size != 1 -> null
+                        section != null -> resources.getString(R.string.add_preview, section)
+                        else -> resources.getString(R.string.add_preview_unknown)
+                    }
+                }
+            }
+            AddBar(stringResource(R.string.add_hint), stringResource(R.string.add), preview, viewModel::add) {
+                // With nothing typed there is nothing to add, so the button listens instead.
                 VoiceButton({ viewModel.addSpoken(it, language) }, viewModel::voiceUnavailable, it)
             }
         },
@@ -144,7 +159,7 @@ fun ShoppingScreen(
                 LazyColumn(Modifier.weight(1f), contentPadding = PaddingValues(bottom = 16.dp)) {
                     if (ui.state.sampleList) item(key = "sample") { SampleNote(viewModel::clearAll) }
                     if (store == null || trip == null) {
-                        item(key = "no-store") { NoStore(onImport) }
+                        item(key = "no-store") { NoStore(onCreateStore, onImport) }
                         plainList(ui.state.items - ui.state.skipped.toSet(), viewModel::setTicked, skip) { editing = it.id }
                     } else {
                         if (!sideBySide && store.floor != null) {
@@ -435,18 +450,18 @@ private fun EditButton(item: ShoppingItem, onEdit: (ShoppingItem) -> Unit) {
     }
 }
 
-/** Where the item being typed will go. [section] is null when it is not known. */
-private class Target(val section: String?)
-
+/**
+ * The field at the bottom that adds to a list. [preview] says what will become of the text typed so far, or nothing.
+ * [emptyButton] takes the place of the button while the field is empty.
+ */
 @OptIn(ExperimentalCoroutinesApi::class)
 @Composable
-private fun AddBar(preview: (String) -> String?, hasStore: Boolean, onAdd: (String) -> Unit, voiceButton: @Composable (Modifier) -> Unit) {
+internal fun AddBar(hint: String, action: String, preview: (String) -> String?, onAdd: (String) -> Unit, emptyButton: @Composable (Modifier) -> Unit) {
     val field = rememberTextFieldState()
     val blank = field.text.isBlank()
-    // Null while there is nothing to preview: no store, no text, or several items at once.
-    val target by produceState<Target?>(null, preview, hasStore) {
+    val outcome by produceState<String?>(null, preview) {
         snapshotFlow { field.text.toString() }
-            .mapLatest { text -> if (hasStore && ItemText.splitList(text).size == 1) Target(preview(text)) else null }
+            .mapLatest { text -> if (text.isBlank()) null else preview(text) }
             .flowOn(Dispatchers.Default)
             .collect { value = it }
     }
@@ -462,13 +477,7 @@ private fun AddBar(preview: (String) -> String?, hasStore: Boolean, onAdd: (Stri
                 .imePadding()
                 .padding(start = 16.dp, end = 12.dp, top = 8.dp, bottom = 8.dp),
         ) {
-            target?.let {
-                Text(
-                    if (it.section != null) stringResource(R.string.add_preview, it.section) else stringResource(R.string.add_preview_unknown),
-                    Modifier.padding(bottom = 6.dp),
-                    style = MaterialTheme.typography.labelLarge,
-                )
-            }
+            outcome?.let { Text(it, Modifier.padding(bottom = 6.dp), maxLines = 3, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge) }
             Row(verticalAlignment = Alignment.CenterVertically) {
                 OutlinedTextField(
                     state = field,
@@ -478,7 +487,7 @@ private fun AddBar(preview: (String) -> String?, hasStore: Boolean, onAdd: (Stri
                             // Enter on a hardware keyboard.
                             (event.key == Key.Enter && !event.isShiftPressed).also { if (it && event.type == KeyEventType.KeyDown) submit() }
                         },
-                    placeholder = { Text(stringResource(R.string.add_hint)) },
+                    placeholder = { Text(hint) },
                     lineLimits = TextFieldLineLimits.MultiLine(maxHeightInLines = 4),
                     keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Done),
                     // Stays open, so the next item can be typed straight away.
@@ -487,8 +496,7 @@ private fun AddBar(preview: (String) -> String?, hasStore: Boolean, onAdd: (Stri
                 val button = Modifier
                     .padding(start = 8.dp)
                     .size(52.dp)
-                // With nothing typed there is nothing to add, so the button listens instead.
-                if (blank) voiceButton(button) else FilledIconButton(::submit, button) { Icon(painterResource(R.drawable.ic_add), stringResource(R.string.add)) }
+                if (blank) emptyButton(button) else FilledIconButton(::submit, button) { Icon(painterResource(R.drawable.ic_add), action) }
             }
         }
     }
@@ -517,9 +525,10 @@ private fun EmptyList(store: Store) {
 }
 
 @Composable
-private fun NoStore(onImport: () -> Unit) {
+private fun NoStore(onCreate: () -> Unit, onImport: () -> Unit) {
     Column(Modifier.padding(16.dp), Arrangement.spacedBy(12.dp)) {
         Text(stringResource(R.string.empty_no_store), style = MaterialTheme.typography.bodyLarge)
-        Button(onImport) { Text(stringResource(R.string.import_store)) }
+        Button(onCreate) { Text(stringResource(R.string.store_create)) }
+        OutlinedButton(onImport) { Text(stringResource(R.string.import_store)) }
     }
 }
