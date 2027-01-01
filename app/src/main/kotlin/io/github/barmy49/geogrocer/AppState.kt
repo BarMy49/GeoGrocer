@@ -9,6 +9,7 @@ import androidx.datastore.dataStore
 import io.github.barmy49.geogrocer.core.Run
 import io.github.barmy49.geogrocer.core.RunRecord
 import io.github.barmy49.geogrocer.core.ShoppingItem
+import io.github.barmy49.geogrocer.core.StoreDraft
 import io.github.barmy49.geogrocer.core.StoreFile
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -36,6 +37,8 @@ data class AppState(
     val history: List<RunRecord> = emptyList(),
     /** Seconds that a skipped item adds to a speedrun. */
     val skipPenalty: Int = 30,
+    /** The store being made or changed, so that it is still there when the phone closes the app in the middle of it. */
+    val draft: StoreDraft? = null,
 ) {
     /** The items given up on in this speedrun. They are still on the list when it is over. */
     val skipped: List<ShoppingItem> get() = items.filter { it.id in run?.skips.orEmpty() }
@@ -46,9 +49,14 @@ data class AppState(
     val activeStore: SavedStore? get() = stores.find { it.file.id == activeStoreId } ?: stores.firstOrNull()
 }
 
-/** [corrections] are the sections the shopper chose by hand, item name to section id. */
+/**
+ * [corrections] are the sections the shopper chose by hand, item name to section id.
+ *
+ * [custom] is for stores that the shopper imported, made or changed. An update of the app leaves those alone,
+ * even if they have the id of a store that it comes with.
+ */
 @Serializable
-data class SavedStore(val file: StoreFile, val corrections: Map<String, String> = emptyMap())
+data class SavedStore(val file: StoreFile, val corrections: Map<String, String> = emptyMap(), val custom: Boolean = false)
 
 private object AppStateSerializer : Serializer<AppState> {
     private val json = Json { ignoreUnknownKeys = true }

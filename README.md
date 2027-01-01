@@ -7,6 +7,8 @@ An Android shopping list that sorts itself by where things are in the store. Wri
   <img src="docs/images/auchan.png" width="260" alt="The same list in an Auchan, in a different order">
   <img src="docs/images/lidl-dark.png" width="260" alt="The same list in a Lidl, in the dark theme">
   <img src="docs/images/speedrun.png" width="260" alt="A speedrun with one item skipped, eighteen seconds ahead of the best time">
+  <img src="docs/images/store-creator.png" width="260" alt="A new store with four sections, and the app says what is inside Beers while it is typed">
+  <img src="docs/images/plan-editor.png" width="260" alt="The floor plan of the new store, with the shelf for Beers selected">
   <img src="docs/images/victory.png" width="260" alt="The victory screen with a new best time and the time at every stop">
 </p>
 
@@ -18,15 +20,33 @@ An Android shopping list that sorts itself by where things are in the store. Wri
 - **Speaks English and Polish.** It follows the phone's language, and the menu switches it for this app only. Section names can be translated in the store file.
 - **Finds the shortest route.** Up to 12 sections it is the true optimum, above that very close to it.
 - **Follows you.** Ticking an item off tells the app where you are, and anything you add on the way is sorted from there.
+- **Helps you draw your own store.** Type "Beers" or "Nabiał" and the app knows what is on those shelves. It draws a first floor plan from that, and you drag the shelves to where they are. The stores that come with the app can be changed the same way.
 - **Learns.** If a store keeps something in an odd place, choose the section once. Exporting the store includes what it learned.
 - **Leaves frozen food for last**, if you ask it to.
 - **Times your trip.** The timer stops by itself with the last item, and a summary shows how long every stop took.
 - **Races you.** In a speedrun you compete with your best time, which runs along as a ghost. Best times are kept for each store and list size, because three items are always faster than thirty. An item you can't find can be skipped for a time penalty, which you choose in the settings.
 - **Keeps statistics**: trips, items, time, distance, best times and what you buy most often.
 
+## Making a store
+
+**Stores → Create a store**, then type the names of the sections in the order you walk past them. For each one the app fills in what is there:
+
+| You type | It stocks |
+| --- | --- |
+| Beers | Beer & cider |
+| Nabiał | Milk, yoghurt, butter, cream, cheese and eggs |
+| Alkohole | Beer, wine and spirits, without the beer if that has its own section |
+| Frozen fruit & veg | Frozen fruit & veg |
+
+Tap a section to change what is in it, add single products or give it an aisle number. Below the list the app shows what the store does not have yet.
+
+**Draw a floor plan** turns the sections into a first plan: fresh food along the walls, the rest in the middle. Drag a shelf to move it, drop it on another one to swap them, or pick a section and draw where it is. Without a plan the shopping list follows the order of the sections.
+
+To change a store or start from a copy of one, open its menu in the list of stores. Once you have changed a store, app updates leave it alone.
+
 ## Stores are JSON files
 
-A store file lists the sections and what they stock, plus an optional floor plan drawn in plain text:
+Every store can be saved as a `.json` file from its menu and imported again, also on another phone. A store file lists the sections and what they stock, plus an optional floor plan drawn in plain text:
 
 ```
 "map": [
@@ -84,6 +104,8 @@ To build a signed APK yourself, put a `keystore.properties` with `storeFile`, `s
 | `core` | Plain Kotlin, no Android: store files, item recognition, routing |
 | `core/…/Catalog.kt` | The product categories and the words that lead to them |
 | `core/…/product-names.txt` | Brands and other names from Open Food Facts, see [docs/open-food-facts.md](docs/open-food-facts.md) |
+| `core/…/SectionNames.kt` | Guesses what a section stocks from its name |
+| `core/…/StoreDraft.kt`, `PlanDrawing.kt` | A store and its floor plan while they are being made |
 | `core/…/SpokenList.kt` | Cuts a dictated list into items |
 | `app` | The Compose app |
 

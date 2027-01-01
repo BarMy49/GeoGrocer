@@ -34,6 +34,7 @@ class BundledStoresTest {
                 saved("example-supermarket", "Example Supermarket"),
                 saved("kiosk", "Kiosk", mapOf("gizmo" to "D")),
                 saved("lidl-bialystok-poleska", "Lidl", mapOf("gizmo" to "B", "gadget" to "gone")),
+                saved("auchan-bialystok-hetmanska", "My Auchan").copy(custom = true),
             )
             val state = AppState(stores, "example-supermarket", listOf(ShoppingItem(1, "milk")), nextItemId = 2, welcomed = true)
             runBlocking { context.appState.updateData { state } }
@@ -48,7 +49,7 @@ class BundledStoresTest {
         compose.waitUntilAtLeastOneExists(hasText("Biedronka Trawiasta", substring = true), 10_000)
         compose.waitUntilAtLeastOneExists(hasText("milk"), 10_000)
         val stores = runBlocking { context.appState.data.first() }.stores
-        assertEquals(listOf("Biedronka Trawiasta", "Auchan Hetmańska", "Lidl Poleska", "Kiosk"), stores.map { it.file.name })
+        assertEquals(listOf("Biedronka Trawiasta", "My Auchan", "Lidl Poleska", "Kiosk"), stores.map { it.file.name })
         assertEquals(listOf(emptyMap(), emptyMap(), mapOf("gizmo" to "B"), mapOf("gizmo" to "D")), stores.map { it.corrections })
     }
 }

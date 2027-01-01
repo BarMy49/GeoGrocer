@@ -2,6 +2,9 @@ package io.github.barmy49.geogrocer
 
 import android.app.Application
 import android.net.Uri
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
@@ -13,6 +16,7 @@ import io.github.barmy49.geogrocer.core.RunSize
 import io.github.barmy49.geogrocer.core.Section
 import io.github.barmy49.geogrocer.core.ShoppingItem
 import io.github.barmy49.geogrocer.core.Store
+import io.github.barmy49.geogrocer.core.StoreDraft
 import io.github.barmy49.geogrocer.core.StoreFile
 import io.github.barmy49.geogrocer.core.StoreImport
 import io.github.barmy49.geogrocer.core.StoreProblem
@@ -21,12 +25,15 @@ import io.github.barmy49.geogrocer.core.TripPlanner
 import io.github.barmy49.geogrocer.core.best
 import io.github.barmy49.geogrocer.core.splitSpoken
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapNotNull
 import kotlinx.coroutines.flow.receiveAsFlow
@@ -57,6 +64,8 @@ data class ShoppingUi(
     internal fun finish(run: Run, now: Long, left: Int, language: String): RunRecord = run.finish(now, left, planner, language)
 
     internal fun next(state: AppState): ShoppingUi {
+        // While a store is being edited nothing changes for the list.
+        if (state.copy(draft = this.state.draft) == this.state) return copy(state = state)
         val saved = state.activeStore
         val sameStore = saved != null && saved == this.state.activeStore
         val store = if (sameStore) store else (saved?.file?.check() as? StoreImport.Accepted)?.store
@@ -72,6 +81,7 @@ sealed interface Notice {
     /** What was understood from a dictated list. [replaced] are the items that were on the list before under one of the [ids]. */
     data class ItemsHeard(val texts: List<String>, val ids: Set<Long>, val replaced: List<ShoppingItem>) : Notice
     data class StoreRemoved(val store: SavedStore) : Notice
+    data class StoreChanged(val before: SavedStore, val name: String) : Notice
     /** [penalty] in milliseconds. */
     data class ItemSkipped(val id: Long, val name: String, val penalty: Long) : Notice
     data class RunDropped(val message: Int, val run: Run, val result: RunRecord?) : Notice
@@ -103,9 +113,18 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
     /** One report for each imported file, shown one after the other. */
     val importReports = importQueue.asStateFlow()
 
+    /** The store being made or changed. The editor is open while there is one. */
+    var draft: StoreDraft? by mutableStateOf(null)
+        private set
+    private var draftWriter: Job? = null
+
     init {
         viewModelScope.launch(Dispatchers.IO) {
             data.updateData { it.welcome().addBundledStores() }
+        }
+        viewModelScope.launch {
+            val unfinished = data.data.first().draft
+            if (draft == null) draft = unfinished
         }
     }
 
@@ -120,7 +139,7 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
         if (bundledStores >= BUNDLED_VERSION) return this
         val bundled = BUNDLED.map { name ->
             val store = (StoreFile.read(app.assets.open("stores/$name.json").reader().readText()) as StoreImport.Accepted).store
-            stores.find { it.file.id == store.id }.replacedBy(store)
+            stores.find { it.file.id == store.id }.let { if (it?.custom == true) it else it.replacedBy(store) }
         }
         val gone = RETIRED + bundled.map { it.file.id }
         val all = bundled + stores.filterNot { it.file.id in gone }
@@ -302,6 +321,7 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
                 state.copy(items = items, run = state.run?.follow(state.items, items))
             }
             is Notice.StoreRemoved -> state.copy(stores = state.stores + notice.store, activeStoreId = notice.store.file.id)
+            is Notice.StoreChanged -> state.copy(stores = state.stores.map { if (it.file.id == notice.before.file.id) notice.before else it })
             is Notice.ItemSkipped -> state.copy(run = state.run?.unskip(notice.id))
             is Notice.RunDropped -> if (state.run == null) state.copy(run = notice.run, result = notice.result) else state
             is Notice.RecordRemoved -> state.copy(history = (state.history + notice.record).sortedBy { it.startedAt })
@@ -316,6 +336,61 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
     fun removeStore(store: SavedStore) {
         update { it.copy(stores = it.stores.filterNot { saved -> saved.file.id == store.file.id }) }
         noticeChannel.trySend(Notice.StoreRemoved(store))
+    }
+
+    fun createStore() = edit(StoreDraft())
+    fun editStore(store: SavedStore) = edit(StoreDraft.of(store.file, store.corrections))
+
+    fun copyStore(store: SavedStore) {
+        val copy = StoreDraft.of(store.file, store.corrections)
+        edit(StoreDraft(copy.file.copy(id = null, name = ContextCompat.getString(app, R.string.store_copy_name).format(store.file.name))))
+    }
+
+    fun updateDraft(change: (StoreDraft) -> StoreDraft) {
+        draft?.let { edit(change(it)) }
+    }
+
+    private fun edit(new: StoreDraft) {
+        draft = new
+        draftWriter?.cancel()
+        draftWriter = viewModelScope.launch(Dispatchers.Default) {
+            // Not for every letter that is typed.
+            delay(300)
+            data.updateData { it.copy(draft = new) }
+        }
+    }
+
+    /** Whether closing the editor would lose something. */
+    fun isDraftChanged(): Boolean {
+        val original = ui.value?.state?.stores?.find { it.file.id == draft?.replaces }
+        return draft != (original?.let { StoreDraft.of(it.file, it.corrections) } ?: StoreDraft())
+    }
+
+    fun discardDraft() {
+        draftWriter?.cancel()
+        draft = null
+        update { it.copy(draft = null) }
+    }
+
+    /** Puts the finished store among the others. A new one is selected. Does nothing while something is missing. */
+    fun saveDraft() {
+        val taken = ui.value?.state?.stores.orEmpty().mapNotNull { it.file.id }.toSet()
+        val store = draft?.finish(taken) ?: return
+        draftWriter?.cancel()
+        draft = null
+        viewModelScope.launch {
+            val new = SavedStore(store.file, custom = true)
+            var before: SavedStore? = null
+            data.updateData { state ->
+                before = state.stores.find { it.file.id == store.id }
+                if (before == null) {
+                    state.copy(stores = state.stores + new, activeStoreId = store.id, draft = null)
+                } else {
+                    state.copy(stores = state.stores.map { if (it == before) new else it }, draft = null)
+                }
+            }
+            noticeChannel.send(before?.let { Notice.StoreChanged(it, store.name) } ?: Notice.Message(R.string.store_saved, store.name))
+        }
     }
 
     fun importStores(uris: List<Uri>) {
@@ -347,7 +422,7 @@ class ShoppingViewModel(private val app: Application) : AndroidViewModel(app) {
                 data.updateData { state ->
                     val old = state.stores.find { it.file.id == result.store.id }
                     replaced = old != null
-                    val new = old.replacedBy(result.store)
+                    val new = old.replacedBy(result.store).copy(custom = true)
                     state.copy(
                         stores = if (old == null) state.stores + new else state.stores.map { if (it == old) new else it },
                         activeStoreId = result.store.id,

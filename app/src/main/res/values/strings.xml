@@ -59,7 +59,7 @@
     <string name="sample_clear">Start my own list</string>
     <string name="empty_title">What do you need?</string>
     <string name="empty_body">Type it or say it, one item or a whole list at once. It is sorted by the way you walk through %1$s.</string>
-    <string name="empty_no_store">Import a store to have your list sorted by where things are.</string>
+    <string name="empty_no_store">Create or import a store to have your list sorted by where things are.</string>
     <string name="import_store">Import store file</string>
 
     <string name="aisle">Aisle %1$s</string>
@@ -85,7 +85,7 @@
     <string name="item_remove">Remove from list</string>
 
     <string name="stores">Stores</string>
-    <string name="stores_help">A store is a .json file. To make your own, save an example from its menu and change it.</string>
+    <string name="stores_help">You can edit every store here. Save one as a .json file to share it or to keep a copy.</string>
     <string name="credit"><![CDATA[Products and brands are recognised with data from <a href="https://world.openfoodfacts.org">Open Food Facts</a>, made available under the <a href="https://opendatacommons.org/licenses/odbl/1.0/">Open Database License</a>.]]></string>
     <string name="with_plan">floor plan</string>
     <string name="without_plan">no floor plan</string>
@@ -94,6 +94,73 @@
     <string name="store_removed">Removed %1$s</string>
     <string name="store_saved">Saved %1$s</string>
     <string name="store_save_failed">The file could not be saved</string>
+
+    <string name="store_create">Create a store</string>
+    <string name="store_edit">Edit</string>
+    <string name="store_copy">Make a copy</string>
+    <string name="store_copy_name">%1$s (copy)</string>
+    <string name="save">Save</string>
+
+    <string name="editor_new">New store</string>
+    <string name="editor_change">Edit store</string>
+    <string name="editor_name">Name of the store</string>
+    <string name="editor_address">Address (optional)</string>
+    <string name="editor_sections">Sections</string>
+    <string name="editor_sections_empty">Type a name below, such as Dairy or Beers, and the app fills in what is there. Or tap what the store has:</string>
+    <string name="editor_sections_order">In the order you walk past them. Drag one to move it.</string>
+    <string name="editor_missing">Not in this store yet</string>
+    <string name="editor_missing_body">Tap one to add a section for it.</string>
+    <string name="editor_unfinished">Something is missing</string>
+    <string name="editor_leave">Save your changes?</string>
+    <string name="editor_discard">Don’t save</string>
+
+    <string name="section_hint">Add a section, such as Dairy…</string>
+    <string name="section_add">Add section</string>
+    <string name="section_preview">Inside: %1$s</string>
+    <string name="section_preview_unknown">You can choose what is there after adding it</string>
+    <string name="section_nothing">Nothing chosen yet</string>
+    <string name="section_change">Change</string>
+    <string name="section_up">Move up</string>
+    <string name="section_down">Move down</string>
+    <string name="section_name">Name of the section</string>
+    <string name="section_aisle">Aisle no.</string>
+    <string name="section_contents">What is here</string>
+    <string name="section_contents_body">The app fills this in from the name. Change whatever is different in this store.</string>
+    <string name="section_product">Single product, such as hummus</string>
+    <string name="section_product_add">Add product</string>
+    <string name="section_categories">All categories</string>
+    <string name="section_also">%1$s: also in %2$s</string>
+    <string name="section_take_out">Take out</string>
+    <string name="section_remove">Remove section</string>
+    <string name="section_unfold">Show the parts of %1$s</string>
+    <string name="section_fold">Hide the parts of %1$s</string>
+
+    <string name="plan">Floor plan</string>
+    <string name="plan_none">Without a plan your list follows the order of the sections. With one, the app finds the shortest way through the store.</string>
+    <string name="plan_draw">Draw a floor plan</string>
+    <string name="plan_change">Change the plan</string>
+    <string name="plan_scale">Size of one square in metres (optional)</string>
+    <string name="plan_scale_body">With it, the app shows how far you walk.</string>
+    <string name="plan_hint_move">Drag each shelf to where it is. Drop it on another one to swap them. Zoom with two fingers.</string>
+    <string name="plan_hint_section">Tap or drag across the plan where “%1$s” is.</string>
+    <string name="plan_hint_draw">Tap or drag across the plan to draw.</string>
+    <string name="plan_sketch">Start again from the sections</string>
+    <string name="plan_remove">Remove the plan</string>
+    <string name="plan_move">Move</string>
+    <string name="plan_floor">Floor</string>
+    <string name="plan_wall">Wall</string>
+    <string name="plan_unplaced">%1$s (not placed)</string>
+    <string name="plan_width">Width</string>
+    <string name="plan_height">Length</string>
+    <string name="plan_less">%1$s: one less</string>
+    <string name="plan_more">%1$s: one more</string>
+
+    <string name="todo_name">Give the store a name.</string>
+    <string name="todo_sections">Add at least one section.</string>
+    <string name="todo_entrance">The plan needs an entrance.</string>
+    <string name="todo_checkout">The plan needs a checkout.</string>
+    <string name="todo_place">Not on the plan yet: %1$s.</string>
+    <string name="todo_reach">There is no way to walk to: %1$s.</string>
 
     <string name="import_done">%1$s is ready</string>
     <string name="import_updated">%1$s is up to date</string>

@@ -55,6 +55,7 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
                 is Notice.ItemsChanged -> resources.getString(notice.message, notice.argument) to true
                 is Notice.ItemsHeard -> resources.getString(R.string.voice_added, notice.texts.joinToString()) to true
                 is Notice.StoreRemoved -> resources.getString(R.string.store_removed, notice.store.file.name) to true
+                is Notice.StoreChanged -> resources.getString(R.string.store_saved, notice.name) to true
                 is Notice.ItemSkipped -> resources.getString(R.string.skipped_notice, notice.name, signedClock(notice.penalty)) to true
                 is Notice.RunDropped -> resources.getString(notice.message) to true
                 is Notice.RecordRemoved -> resources.getString(R.string.record_removed) to true
@@ -90,6 +91,8 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
                 },
                 onCancel = { countdown = false },
             )
+        } else if (viewModel.draft != null) {
+            StoreEditor(viewModel, snackbar)
         } else if (showStatistics) {
             BackHandler { showStatistics = false }
             StatisticsScreen(ui.state.history, snackbar, onBack = { showStatistics = false }, onRemove = viewModel::removeRecord)
@@ -107,7 +110,10 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
                     viewModel.selectStore(it)
                     showStores = false
                 },
+                onCreate = viewModel::createStore,
                 onImport = import,
+                onEdit = viewModel::editStore,
+                onCopy = viewModel::copyStore,
                 onSave = viewModel::exportStore,
                 onRemove = viewModel::removeStore,
             )
@@ -117,6 +123,7 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
                 viewModel,
                 snackbar,
                 onStores = { showStores = true },
+                onCreateStore = viewModel::createStore,
                 onImport = import,
                 onStatistics = { showStatistics = true },
                 onSettings = { showSettings = true },

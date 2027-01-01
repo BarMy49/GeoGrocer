@@ -23,6 +23,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
@@ -59,7 +60,10 @@ fun StoresScreen(
     snackbar: SnackbarHostState,
     onBack: () -> Unit,
     onSelect: (String) -> Unit,
+    onCreate: () -> Unit,
     onImport: () -> Unit,
+    onEdit: (SavedStore) -> Unit,
+    onCopy: (SavedStore) -> Unit,
     onSave: (SavedStore, Uri) -> Unit,
     onRemove: (SavedStore) -> Unit,
 ) {
@@ -77,19 +81,31 @@ fun StoresScreen(
         },
         snackbarHost = { SnackbarHost(snackbar) },
         bottomBar = {
-            Button(
-                onImport,
+            Column(
                 Modifier
-                    .fillMaxWidth()
                     .windowInsetsPadding(WindowInsets.navigationBars)
-                    .padding(16.dp)
-                    .heightIn(min = 52.dp),
-            ) { Text(stringResource(R.string.import_store)) }
+                    .padding(16.dp),
+                Arrangement.spacedBy(8.dp),
+            ) {
+                val button = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 52.dp)
+                Button(onCreate, button) { Text(stringResource(R.string.store_create)) }
+                OutlinedButton(onImport, button) { Text(stringResource(R.string.import_store)) }
+            }
         },
     ) { padding ->
         LazyColumn(contentPadding = padding) {
             items(stores, key = { it.file.id.orEmpty() }) { store ->
-                StoreRow(store, store.file.id == activeId, { onSelect(store.file.id.orEmpty()) }, { onSave(store, it) }, { onRemove(store) })
+                StoreRow(
+                    store,
+                    store.file.id == activeId,
+                    onSelect = { onSelect(store.file.id.orEmpty()) },
+                    onEdit = { onEdit(store) },
+                    onCopy = { onCopy(store) },
+                    onSave = { onSave(store, it) },
+                    onRemove = { onRemove(store) },
+                )
             }
             item {
                 Column(Modifier.padding(horizontal = 16.dp, vertical = 20.dp), Arrangement.spacedBy(12.dp)) {
@@ -104,7 +120,15 @@ fun StoresScreen(
 }
 
 @Composable
-private fun StoreRow(store: SavedStore, active: Boolean, onSelect: () -> Unit, onSave: (Uri) -> Unit, onRemove: () -> Unit) {
+private fun StoreRow(
+    store: SavedStore,
+    active: Boolean,
+    onSelect: () -> Unit,
+    onEdit: () -> Unit,
+    onCopy: () -> Unit,
+    onSave: (Uri) -> Unit,
+    onRemove: () -> Unit,
+) {
     var menu by remember { mutableStateOf(false) }
     val saver = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/json")) { uri -> uri?.let(onSave) }
     Row(
@@ -127,6 +151,20 @@ private fun StoreRow(store: SavedStore, active: Boolean, onSelect: () -> Unit, o
         Box {
             IconButton({ menu = true }) { Icon(painterResource(R.drawable.ic_more), stringResource(R.string.more)) }
             DropdownMenu(menu, { menu = false }) {
+                DropdownMenuItem(
+                    { Text(stringResource(R.string.store_edit)) },
+                    {
+                        menu = false
+                        onEdit()
+                    },
+                )
+                DropdownMenuItem(
+                    { Text(stringResource(R.string.store_copy)) },
+                    {
+                        menu = false
+                        onCopy()
+                    },
+                )
                 DropdownMenuItem(
                     { Text(stringResource(R.string.store_save)) },
                     {
