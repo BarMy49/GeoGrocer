@@ -1,6 +1,7 @@
 package io.github.barmy49.geogrocer
 
 import android.content.Context
+import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasText
@@ -8,6 +9,7 @@ import androidx.compose.ui.test.junit4.v2.createEmptyComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performSemanticsAction
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -171,6 +173,97 @@ class SpeedrunTest {
         waitFor("Timer stopped with nothing in the basket")
         waitFor("Start timer")
         assertEquals(emptyList<RunRecord>(), state().history)
+    }
+
+    private fun startSpeedrun() {
+        tap("Speedrun")
+        waitFor("0 of 2 items")
+    }
+
+    private fun skip(item: String) = compose.onNodeWithContentDescription("Skip $item").performClick()
+
+    @Test
+    fun `a skipped item costs time but the run still counts`() {
+        launch(shopping.copy(skipPenalty = 45))
+        waitFor("milk")
+        compose.onNodeWithContentDescription("Skip milk").assertDoesNotExist()
+        tap("Speedrun")
+        waitFor("Each item you skip: +0:45")
+        waitFor("0 of 2 items")
+        skip("milk")
+        waitFor("Skipped milk, +0:45")
+        waitFor("0 of 2 items, 1 skipped")
+        waitFor("1 item, 1 stop")
+        tap("bread")
+        waitFor("First time set!")
+        waitFor("Includes 0:45 for 1 skipped item.")
+        tap("Save result")
+        // It was not bought, so it is still to get.
+        waitFor("Start timer")
+        waitFor("1 item, 1 stop")
+
+        val saved = state().history.single()
+        assertEquals(listOf("milk"), saved.skips.map { it.name })
+        assertEquals(45_000L, saved.millis - saved.millisInStore)
+        assertTrue(saved.complete)
+    }
+
+    @Test
+    fun `a skipped item can be put back or found after all`() {
+        launch(shopping)
+        startSpeedrun()
+        skip("milk")
+        tap("Undo")
+        waitUntilGone("1 skipped")
+        skip("milk")
+        waitFor("1 skipped")
+        tap("Put back")
+        waitUntilGone("1 skipped")
+        skip("bread")
+        waitFor("1 skipped")
+        tap("bread")
+        waitFor("1 of 2 items")
+        waitUntilGone("1 skipped")
+        assertEquals(setOf(2L), state().run!!.picks.keys)
+    }
+
+    @Test
+    fun `skipping the last item ends the run, but not with an empty basket`() {
+        launch(shopping)
+        startSpeedrun()
+        skip("milk")
+        waitFor("1 skipped")
+        skip("bread")
+        waitFor("2 skipped")
+        waitFor("Finish")
+        compose.onAllNodes(hasText("Put back"))[0].performClick()
+        waitFor("0 of 2 items, 1 skipped")
+        tap("milk")
+        waitFor("First time set!")
+        tap("Keep shopping")
+        waitFor("1 of 2 items")
+        tap("Put back")
+        waitUntilGone("1 skipped")
+        skip("bread")
+        waitFor("Includes 0:30")
+    }
+
+    @Test
+    fun `the time for a skipped item is set in the settings`() {
+        launch(shopping)
+        waitFor("Kiosk")
+        compose.onNodeWithContentDescription("More").performClick()
+        tap("Settings")
+        waitFor("+0:30")
+        compose.onNodeWithContentDescription("5 seconds more").performClick()
+        waitFor("+0:35")
+        compose.onNodeWithContentDescription("Time for a skipped item").performSemanticsAction(SemanticsActions.SetProgress) { it(120f) }
+        waitFor("+2:00")
+        compose.onNodeWithContentDescription("5 seconds less").performClick()
+        waitFor("+1:55")
+        compose.onNodeWithContentDescription("Back").performClick()
+        waitFor("Start timer")
+        assertEquals(115, state().skipPenalty)
     }
 
     @Test

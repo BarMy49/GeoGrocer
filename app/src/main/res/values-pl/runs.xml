@@ -12,10 +12,17 @@
     </plurals>
     <string name="run_best">Rekord %1$s</string>
     <string name="run_no_best">Jeszcze bez rekordu</string>
+    <string name="run_skipped">pominięte: %d</string>
     <string name="run_ahead">%1$s przed rekordem</string>
     <string name="run_behind">%1$s za rekordem</string>
     <string name="run_stopped">Stoper zatrzymany, koszyk był pusty</string>
     <string name="run_discarded">Wynik nie został zapisany</string>
+
+    <string name="skip_item">Pomiń: %1$s</string>
+    <string name="skipped">Pominięte</string>
+    <string name="skipped_body">Po speedrunie nadal będą na liście.</string>
+    <string name="skipped_put_back">Przywróć</string>
+    <string name="skipped_notice">Pominięto: %1$s, %2$s</string>
 
     <string name="size_small">1–5\u00A0produktów</string>
     <string name="size_medium">6–15\u00A0produktów</string>
@@ -24,15 +31,23 @@
 
     <string name="countdown_target">Czas do pobicia</string>
     <string name="countdown_first">Dla tak długiej listy nie ma jeszcze rekordu. Czas go ustanowić!</string>
+    <string name="countdown_skip">Za każdy pominięty produkt: %1$s</string>
     <string name="cancel">Anuluj</string>
 
     <string name="victory_best">Nowy rekord!</string>
     <string name="victory_first">Pierwszy rekord!</string>
     <string name="victory_complete">Wszystko w koszyku!</string>
+    <string name="victory_skipped">Lista zaliczona!</string>
     <string name="victory_partial">Koniec zakupów</string>
     <string name="victory_beaten">O %1$s szybciej niż poprzedni rekord %2$s</string>
     <string name="victory_missed">%1$s za rekordem %2$s</string>
     <string name="victory_first_body">Od teraz to jest czas do pobicia.</string>
+    <plurals name="victory_penalty">
+        <item quantity="one">W tym %2$s za %1$d pominięty produkt.</item>
+        <item quantity="few">W tym %2$s za %1$d pominięte produkty.</item>
+        <item quantity="many">W tym %2$s za %1$d pominiętych produktów.</item>
+        <item quantity="other">W tym %2$s za %1$d pominiętego produktu.</item>
+    </plurals>
     <plurals name="victory_left">
         <item quantity="one">Na liście został jeszcze %d produkt, więc ten czas nie liczy się do rekordu.</item>
         <item quantity="few">Na liście zostały jeszcze %d produkty, więc ten czas nie liczy się do rekordu.</item>
@@ -63,11 +78,17 @@
     <string name="statistics_empty_title">Nic jeszcze nie zmierzono</string>
     <string name="statistics_empty_body">Włącz stoper albo speedrun nad swoją listą. Tutaj zobaczysz podsumowanie wszystkich zapisanych zakupów.</string>
     <string name="best_times">Rekordy</string>
-    <string name="best_times_body">Liczą się tylko zakupy z całą listą w koszyku.</string>
+    <string name="best_times_body">Liczą się tylko zakupy z ukończoną całą listą.</string>
     <string name="favourites">Najczęściej kupowane</string>
     <string name="times">%d×</string>
     <string name="all_trips">Wszystkie zakupy</string>
     <string name="record_left">nie kupiono: %d</string>
     <string name="record_remove">Usuń zakupy</string>
     <string name="record_removed">Zakupy usunięte</string>
+
+    <string name="settings">Ustawienia</string>
+    <string name="skip_penalty">Czas za pominięty produkt</string>
+    <string name="skip_penalty_body">Doliczany za każdy produkt pominięty w speedrunie.</string>
+    <string name="seconds_less">O %d sekund mniej</string>
+    <string name="seconds_more">O %d sekund więcej</string>
 </resources>

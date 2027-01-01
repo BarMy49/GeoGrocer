@@ -42,6 +42,7 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
     val reports by viewModel.importReports.collectAsStateWithLifecycle()
     var showStores by rememberSaveable { mutableStateOf(false) }
     var showStatistics by rememberSaveable { mutableStateOf(false) }
+    var showSettings by rememberSaveable { mutableStateOf(false) }
     var countdown by rememberSaveable { mutableStateOf(false) }
     val snackbar = remember { SnackbarHostState() }
     val resources = LocalResources.current
@@ -54,6 +55,7 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
                 is Notice.ItemsChanged -> resources.getString(notice.message, notice.argument) to true
                 is Notice.ItemsHeard -> resources.getString(R.string.voice_added, notice.texts.joinToString()) to true
                 is Notice.StoreRemoved -> resources.getString(R.string.store_removed, notice.store.file.name) to true
+                is Notice.ItemSkipped -> resources.getString(R.string.skipped_notice, notice.name, signedClock(notice.penalty)) to true
                 is Notice.RunDropped -> resources.getString(notice.message) to true
                 is Notice.RecordRemoved -> resources.getString(R.string.record_removed) to true
                 is Notice.Message -> resources.getString(notice.message, notice.argument) to false
@@ -91,6 +93,9 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
         } else if (showStatistics) {
             BackHandler { showStatistics = false }
             StatisticsScreen(ui.state.history, snackbar, onBack = { showStatistics = false }, onRemove = viewModel::removeRecord)
+        } else if (showSettings) {
+            BackHandler { showSettings = false }
+            SettingsScreen(ui.state.skipPenalty, viewModel::setSkipPenalty, onBack = { showSettings = false })
         } else if (showStores) {
             BackHandler { showStores = false }
             StoresScreen(
@@ -114,6 +119,7 @@ fun GeoGrocerApp(viewModel: ShoppingViewModel) {
                 onStores = { showStores = true },
                 onImport = import,
                 onStatistics = { showStatistics = true },
+                onSettings = { showSettings = true },
                 onSpeedrun = { countdown = true },
             )
         }

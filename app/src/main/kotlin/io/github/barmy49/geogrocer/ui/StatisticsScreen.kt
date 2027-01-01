@@ -71,6 +71,7 @@ fun StatisticsScreen(history: List<RunRecord>, snackbar: SnackbarHostState, onBa
                         stringResource(R.string.figure_items) to statistics.items.toString(),
                         statistics.millisPerItem?.let { stringResource(R.string.figure_per_item) to clock(it) },
                         stringResource(R.string.figure_total) to longTime(statistics.millis),
+                        if (statistics.skipped > 0) stringResource(R.string.skipped) to statistics.skipped.toString() else null,
                         statistics.metres?.let { stringResource(R.string.figure_walked) to distance(it) },
                     ),
                     Modifier.padding(16.dp),
@@ -102,6 +103,7 @@ private fun RecordRow(record: RunRecord, onRemove: () -> Unit) {
     val details = listOfNotNull(
         date(record.startedAt),
         pluralStringResource(R.plurals.items, record.picks.size, record.picks.size),
+        if (record.skips.isNotEmpty()) stringResource(R.string.run_skipped, record.skips.size) else null,
         if (record.left > 0) stringResource(R.string.record_left, record.left) else null,
     )
     Line(record.storeName ?: stringResource(R.string.no_store), details, end = 4) {

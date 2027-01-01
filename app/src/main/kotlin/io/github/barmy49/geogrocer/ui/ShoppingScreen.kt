@@ -81,6 +81,7 @@ import io.github.barmy49.geogrocer.R
 import io.github.barmy49.geogrocer.ShoppingUi
 import io.github.barmy49.geogrocer.ShoppingViewModel
 import io.github.barmy49.geogrocer.core.ItemText
+import io.github.barmy49.geogrocer.core.Run
 import io.github.barmy49.geogrocer.core.Section
 import io.github.barmy49.geogrocer.core.ShoppingItem
 import io.github.barmy49.geogrocer.core.Stop
@@ -100,17 +101,20 @@ fun ShoppingScreen(
     onStores: () -> Unit,
     onImport: () -> Unit,
     onStatistics: () -> Unit,
+    onSettings: () -> Unit,
     onSpeedrun: () -> Unit,
 ) {
     var editing by rememberSaveable { mutableStateOf<Long?>(null) }
     val store = ui.store
     val trip = ui.trip
     val language = shownLanguage()
+    val run = ui.state.run
+    val skip = if (run?.speedrun == true) viewModel::skip else null
 
     Scaffold(
         topBar = {
             Column {
-                Header(ui, onStores, onStatistics, viewModel::clearBasket, viewModel::clearAll)
+                Header(ui, onStores, onStatistics, onSettings, viewModel::clearBasket, viewModel::clearAll)
                 RunBar(ui, onTimer = { viewModel.startRun(speedrun = false) }, onSpeedrun = onSpeedrun, onFinish = viewModel::finishRun)
             }
         },
@@ -141,7 +145,7 @@ fun ShoppingScreen(
                     if (ui.state.sampleList) item(key = "sample") { SampleNote(viewModel::clearAll) }
                     if (store == null || trip == null) {
                         item(key = "no-store") { NoStore(onImport) }
-                        plainList(ui.state.items, viewModel::setTicked) { editing = it.id }
+                        plainList(ui.state.items - ui.state.skipped.toSet(), viewModel::setTicked, skip) { editing = it.id }
                     } else {
                         if (!sideBySide && store.floor != null) {
                             item(key = "map") {
@@ -151,10 +155,11 @@ fun ShoppingScreen(
                             }
                         }
                         if (ui.state.items.isEmpty()) item(key = "empty") { EmptyList(store) }
-                        if (trip.unplaced.isNotEmpty()) unplaced(trip.unplaced, viewModel::setTicked) { editing = it.id }
-                        for (stop in trip.stops) stop(stop, viewModel::setTicked) { editing = it.id }
-                        if (trip.basket.isNotEmpty()) basket(trip.basket, viewModel::setTicked, viewModel::clearBasket) { editing = it.id }
+                        if (trip.unplaced.isNotEmpty()) unplaced(trip.unplaced, viewModel::setTicked, skip) { editing = it.id }
+                        for (stop in trip.stops) stop(stop, viewModel::setTicked, skip) { editing = it.id }
                     }
+                    if (run != null && ui.state.skipped.isNotEmpty()) skipped(ui.state.skipped, run, viewModel::setTicked, viewModel::unskip)
+                    if (trip != null && trip.basket.isNotEmpty()) basket(trip.basket, viewModel::setTicked, viewModel::clearBasket) { editing = it.id }
                 }
             }
         }
@@ -175,7 +180,14 @@ fun ShoppingScreen(
 }
 
 @Composable
-private fun Header(ui: ShoppingUi, onStores: () -> Unit, onStatistics: () -> Unit, onClearBasket: () -> Unit, onClearAll: () -> Unit) {
+private fun Header(
+    ui: ShoppingUi,
+    onStores: () -> Unit,
+    onStatistics: () -> Unit,
+    onSettings: () -> Unit,
+    onClearBasket: () -> Unit,
+    onClearAll: () -> Unit,
+) {
     var menu by remember { mutableStateOf(false) }
     Surface(color = TagYellow, contentColor = TagInk) {
         Row(
@@ -214,6 +226,13 @@ private fun Header(ui: ShoppingUi, onStores: () -> Unit, onStatistics: () -> Uni
                         },
                     )
                     DropdownMenuItem(
+                        { Text(stringResource(R.string.settings)) },
+                        {
+                            menu = false
+                            onSettings()
+                        },
+                    )
+                    DropdownMenuItem(
                         { Text(stringResource(R.string.menu_clear_basket)) },
                         {
                             menu = false
@@ -245,7 +264,7 @@ private fun Header(ui: ShoppingUi, onStores: () -> Unit, onStatistics: () -> Uni
 
 @Composable
 private fun summary(ui: ShoppingUi): String {
-    val left = ui.state.items.count { !it.ticked }
+    val left = ui.state.open.size
     if (left == 0) return stringResource(R.string.list_empty)
     val stops = ui.trip?.stops?.size ?: 0
     return listOfNotNull(
@@ -273,7 +292,7 @@ private fun MapPanel(store: Store, trip: Trip, frozenLast: Boolean, onFrozenLast
     }
 }
 
-private fun LazyListScope.unplaced(items: List<Unplaced>, onTick: (Long, Boolean) -> Unit, onEdit: (ShoppingItem) -> Unit) {
+private fun LazyListScope.unplaced(items: List<Unplaced>, onTick: (Long, Boolean) -> Unit, onSkip: ((ShoppingItem) -> Unit)?, onEdit: (ShoppingItem) -> Unit) {
     item(key = "unplaced") {
         Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp)) {
             Text(stringResource(R.string.unplaced_title), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
@@ -283,11 +302,12 @@ private fun LazyListScope.unplaced(items: List<Unplaced>, onTick: (Long, Boolean
     items(items, key = { it.item.id }) { (item, category) ->
         ItemRow(item, onTick, note = category?.let { stringResource(R.string.unplaced_category, it.labelIn(shownLanguage())) }) {
             TextButton({ onEdit(item) }) { Text(stringResource(R.string.choose_section)) }
+            if (onSkip != null) SkipButton(item, onSkip)
         }
     }
 }
 
-private fun LazyListScope.stop(stop: Stop, onTick: (Long, Boolean) -> Unit, onEdit: (ShoppingItem) -> Unit) {
+private fun LazyListScope.stop(stop: Stop, onTick: (Long, Boolean) -> Unit, onSkip: ((ShoppingItem) -> Unit)?, onEdit: (ShoppingItem) -> Unit) {
     item(key = "stop-${stop.section.id}") {
         val colors = MaterialTheme.colorScheme
         val next = stop.number == 1
@@ -311,7 +331,7 @@ private fun LazyListScope.stop(stop: Stop, onTick: (Long, Boolean) -> Unit, onEd
             }
         }
     }
-    items(stop.items, key = { it.id }) { ItemRow(it, onTick) { EditButton(it, onEdit) } }
+    items(stop.items, key = { it.id }) { ItemRow(it, onTick) { SkipOrEdit(it, onSkip, onEdit) } }
 }
 
 private fun LazyListScope.basket(items: List<ShoppingItem>, onTick: (Long, Boolean) -> Unit, onClear: () -> Unit, onEdit: (ShoppingItem) -> Unit) {
@@ -338,12 +358,31 @@ private fun LazyListScope.basket(items: List<ShoppingItem>, onTick: (Long, Boole
 }
 
 /** Without a store there is nothing to sort by, but the list still works. */
-private fun LazyListScope.plainList(items: List<ShoppingItem>, onTick: (Long, Boolean) -> Unit, onEdit: (ShoppingItem) -> Unit) {
+private fun LazyListScope.plainList(items: List<ShoppingItem>, onTick: (Long, Boolean) -> Unit, onSkip: ((ShoppingItem) -> Unit)?, onEdit: (ShoppingItem) -> Unit) {
     if (items.isEmpty()) return
     item(key = "plain") {
         Text(stringResource(R.string.your_list), Modifier.padding(start = 16.dp, top = 20.dp, bottom = 4.dp), style = MaterialTheme.typography.titleLarge)
     }
-    items(items, key = { it.id }) { ItemRow(it, onTick) { EditButton(it, onEdit) } }
+    items(items, key = { it.id }) { ItemRow(it, onTick) { SkipOrEdit(it, onSkip, onEdit) } }
+}
+
+/** What was given up on in this speedrun, and what that cost. It can still be found or put back. */
+private fun LazyListScope.skipped(items: List<ShoppingItem>, run: Run, onTick: (Long, Boolean) -> Unit, onPutBack: (Long) -> Unit) {
+    item(key = "skipped") {
+        Column(
+            Modifier
+                .animateItem()
+                .padding(start = 16.dp, end = 16.dp, top = 20.dp, bottom = 4.dp),
+        ) {
+            Text(stringResource(R.string.skipped), Modifier.semantics { heading() }, style = MaterialTheme.typography.titleLarge)
+            Text(stringResource(R.string.skipped_body), color = MaterialTheme.colorScheme.onSurfaceVariant, style = MaterialTheme.typography.bodyMedium)
+        }
+    }
+    items(items, key = { it.id }) { item ->
+        ItemRow(item, onTick, note = run.skips[item.id]?.let { signedClock(it.penalty) }) {
+            TextButton({ onPutBack(item.id) }) { Text(stringResource(R.string.skipped_put_back)) }
+        }
+    }
 }
 
 @Composable
@@ -371,6 +410,17 @@ private fun LazyItemScope.ItemRow(item: ShoppingItem, onTick: (Long, Boolean) ->
         text.quantity?.let { Text(it, color = color, style = MaterialTheme.typography.titleMedium) }
         action()
     }
+}
+
+/** While racing there is no time to edit, but maybe a reason to give up on an item. */
+@Composable
+private fun SkipOrEdit(item: ShoppingItem, onSkip: ((ShoppingItem) -> Unit)?, onEdit: (ShoppingItem) -> Unit) {
+    if (onSkip != null && !item.ticked) SkipButton(item, onSkip) else EditButton(item, onEdit)
+}
+
+@Composable
+private fun SkipButton(item: ShoppingItem, onSkip: (ShoppingItem) -> Unit) {
+    IconButton({ onSkip(item) }) { Icon(painterResource(R.drawable.ic_skip), stringResource(R.string.skip_item, item.text)) }
 }
 
 @Composable
